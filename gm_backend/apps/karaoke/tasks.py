@@ -103,6 +103,33 @@ def _synchronize_timestamps(timestamps: list[dict]) -> list[dict]:
     return synchronized
 
 
+def _transcribe_with_language_fallback(model, audio_path: str, language: str | None):
+    """Transcribe using autodetection, falling back to English only if needed."""
+    options = {
+        'task': 'transcribe',
+        'fp16': False,
+        'word_timestamps': True,
+    }
+    try:
+        result = model.transcribe(audio_path, language=language, **options)
+    except Exception:
+        if language is not None:
+            raise
+        logger.warning(
+            'Whisper no pudo autodetectar el idioma; se reintenta en inglés.',
+            exc_info=True,
+        )
+        return model.transcribe(audio_path, language='en', **options)
+
+    detected_language = result.get('language') if isinstance(result, dict) else None
+    if language is None and not detected_language:
+        logger.warning(
+            'Whisper no devolvió un idioma detectable; se reintenta en inglés.'
+        )
+        return model.transcribe(audio_path, language='en', **options)
+    return result
+
+
 def _release_pending_access(access_id: str) -> None:
     """Libera una reserva y elimina un acceso que no pudo cobrarse."""
     from django.db import transaction
@@ -318,13 +345,15 @@ def _run_karaoke_step(self, karaoke_track_id: str, *, allow_submit: bool):
 
                     import whisper
                     model = whisper.load_model('base')
-                    language = song.language if song.language in ('es', 'en') else None
-                    result = model.transcribe(
+                    language = (
+                        None
+                        if song.source_type == 'uploaded'
+                        else song.language if song.language in ('es', 'en') else None
+                    )
+                    result = _transcribe_with_language_fallback(
+                        model,
                         tmp_path,
-                        language=language,
-                        task='transcribe',
-                        fp16=False,
-                        word_timestamps=True,
+                        language,
                     )
                     segments = result.get('segments', [])
                     timestamps = [

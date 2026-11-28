@@ -9,7 +9,7 @@ export const CHART_VOICE_COLOR = 'var(--text-base)'
 const SERIES: { key: ChartSeriesKey; label: string }[] = [
   { key: 'voz', label: 'Tu voz' },
   { key: 'notas', label: 'Notas detectadas' },
-  { key: 'cancion', label: 'Melodía de la canción' },
+  { key: 'cancion', label: 'Melodía de referencia' },
 ]
 
 export function MelodyChartLegend({
@@ -70,10 +70,12 @@ export function MelodyChartTooltip({
         transform: posX > CHART_W * 0.6 ? 'translateX(calc(-100% - 8px))' : 'translateX(8px)',
       }}
     >
-      <span className="text-muted">{hoverT.toFixed(1)} s</span>
+      <span className="text-muted">Tiempo: {hoverT.toFixed(1)} s</span>
       <span>Tu voz: {voice === null ? '—' : `${noteName(voice)} · ${hz(voice)} Hz`}</span>
-      <span>Detectada: {detected ? `${noteName(detected[0])} · ${hz(detected[0])} Hz` : '—'}</span>
-      <span>Canción: {song ? `${noteName(song[0])} · ${hz(song[0])} Hz` : '—'}</span>
+      <span>
+        Nota detectada: {detected ? `${noteName(detected[0])} · ${hz(detected[0])} Hz` : '—'}
+      </span>
+      <span>Referencia: {song ? `${noteName(song[0])} · ${hz(song[0])} Hz` : '—'}</span>
     </div>
   )
 }

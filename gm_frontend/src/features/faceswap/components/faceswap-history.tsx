@@ -51,7 +51,7 @@ export default function FaceSwapHistory({
       ) : jobs.length === 0 ? (
         <FaceSwapEmptyState onStart={onStart} />
       ) : (
-        <ul className="grid gap-2 lg:grid-cols-2">
+        <ul className="scrollbar-hidden grid max-h-[min(60vh,34rem)] gap-2 overflow-y-auto overscroll-contain pr-1 lg:grid-cols-2">
           {jobs.map((job) => (
             <FaceSwapHistoryRow
               key={job.id}

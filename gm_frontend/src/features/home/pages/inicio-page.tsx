@@ -1,81 +1,79 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Sparkles, TrendingUp } from 'lucide-react'
+import { Sparkles, TrendingUp } from 'lucide-react'
 
 import { useGlobalAudioPlayer } from '../../../components/player/use-global-audio-player'
-import { Button } from '../../../components/ui'
+import { useAuthStore } from '../../../store/auth.store'
 import { toast } from '../../../store/toast.store'
 import { getSongPlayUrl } from '../../songs/api/songs.api'
 import type { HomeSong } from '../../songs/components/home-song-card'
 import { fetchForYouSongs, fetchTrendingSongs } from '../api/home.api'
+import InicioHeader from '../components/inicio-header'
 import HomeSongRow, { type HomeRowState } from '../components/home-song-row'
 import QuickToolsGrid from '../components/quick-tools-grid'
+import RecentActivitySection from '../components/recent-activity-section'
+import SectionHeader from '../components/section-header'
 
 const INITIAL_ROW: HomeRowState = { songs: [], loading: true, error: false }
 
-function SectionHeader({
-  icon,
-  title,
-  subtitle,
-}: {
-  icon: ReactNode
-  title: string
-  subtitle: string
-}) {
-  return (
-    <div className="mb-4 flex items-center gap-2.5">
-      <div className="text-primary">{icon}</div>
-      <div>
-        <h2 className="text-lg font-bold text-white">{title}</h2>
-        <p className="text-xs text-muted">{subtitle}</p>
-      </div>
-    </div>
-  )
-}
-
 export default function InicioPage() {
   const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
   const [trending, setTrending] = useState<HomeRowState>(INITIAL_ROW)
   const [forYou, setForYou] = useState<HomeRowState>(INITIAL_ROW)
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const playRequestRef = useRef(0)
   const { track, isPlaying, playTrack, pause } = useGlobalAudioPlayer()
 
-  useEffect(() => {
-    fetchTrendingSongs()
-      .then((songs) =>
-        setTrending({
-          loading: false,
-          error: false,
-          songs: songs.map((s) => ({
-            id: s.id,
-            title: s.title || 'Sin título',
-            subtitle: s.user_name,
-            tags: s.tags.map((t) => t.name),
-            thumbnailKey: s.thumbnail_s3_key,
-          })),
-        })
-      )
-      .catch(() => setTrending({ songs: [], loading: false, error: true }))
-
-    fetchForYouSongs()
-      .then((songs) =>
-        setForYou({
-          loading: false,
-          error: false,
-          songs: songs.map((s) => ({
-            id: s.id,
-            title: s.title || 'Sin título',
-            subtitle: s.genre ?? s.mood ?? 'Recomendada para ti',
-            tags: s.tags?.map((t) => t.name) ?? [],
-            thumbnailUrl: s.thumbnail_url,
-            thumbnailKey: s.thumbnail_s3_key,
-          })),
-        })
-      )
-      .catch(() => setForYou({ songs: [], loading: false, error: true }))
+  const loadTrending = useCallback(async () => {
+    setTrending((current) => ({ ...current, loading: true, error: false }))
+    try {
+      const songs = await fetchTrendingSongs()
+      setTrending({
+        loading: false,
+        error: false,
+        songs: songs.map((s) => ({
+          id: s.id,
+          title: s.title || 'Sin título',
+          subtitle: s.user_name,
+          tags: s.tags.map((t) => t.name),
+          thumbnailKey: s.thumbnail_s3_key,
+        })),
+      })
+    } catch {
+      setTrending({ songs: [], loading: false, error: true })
+    }
   }, [])
 
+  const loadForYou = useCallback(async () => {
+    setForYou((current) => ({ ...current, loading: true, error: false }))
+    try {
+      const songs = await fetchForYouSongs()
+      setForYou({
+        loading: false,
+        error: false,
+        songs: songs.map((s) => ({
+          id: s.id,
+          title: s.title || 'Sin título',
+          subtitle: s.genre ?? s.mood ?? 'Recomendada para ti',
+          tags: s.tags?.map((t) => t.name) ?? [],
+          thumbnailUrl: s.thumbnail_url,
+          thumbnailKey: s.thumbnail_s3_key,
+        })),
+      })
+    } catch {
+      setForYou({ songs: [], loading: false, error: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadTrending()
+    void loadForYou()
+  }, [loadForYou, loadTrending])
+
   async function handlePlay(song: HomeSong) {
+    const requestId = playRequestRef.current + 1
+    playRequestRef.current = requestId
     const trackId = `song:${song.id}`
     if (track?.id === trackId) {
       if (isPlaying) {
@@ -88,28 +86,33 @@ export default function InicioPage() {
     setLoadingId(song.id)
     try {
       const url = await getSongPlayUrl(song.id)
+      if (requestId !== playRequestRef.current) {
+        return
+      }
       playTrack({ id: trackId, audioUrl: url, title: song.title, subtitle: song.subtitle })
     } catch {
-      toast.error('No se pudo reproducir la canción')
+      if (requestId === playRequestRef.current) {
+        toast.error('No se pudo reproducir la canción')
+      }
     } finally {
-      setLoadingId(null)
+      if (requestId === playRequestRef.current) {
+        setLoadingId(null)
+      }
     }
   }
 
   const rowProps = { activeId: track?.id, isPlaying, loadingId, onPlay: handlePlay }
 
   return (
-    <div className="min-h-full space-y-9 bg-surface px-4 pb-20 pt-6 text-white sm:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Inicio</h1>
-          <p className="mt-1 text-sm text-muted">Crea, escucha y organiza tu música.</p>
-        </div>
+    <div className="min-h-full space-y-8 bg-surface px-4 pb-16 pt-5 text-white sm:space-y-9 sm:px-8 sm:pb-20 sm:pt-7">
+      <InicioHeader user={user} onCreate={() => navigate('/create')} />
 
-        <Button leftIcon={<Plus size={16} aria-hidden="true" />} onClick={() => navigate('/create')}>
-          Crear canción
-        </Button>
-      </header>
+      <RecentActivitySection
+        activeId={track?.id}
+        isPlaying={isPlaying}
+        loadingId={loadingId}
+        onPlay={handlePlay}
+      />
 
       <QuickToolsGrid />
 
@@ -118,6 +121,7 @@ export default function InicioPage() {
           icon={<TrendingUp size={20} aria-hidden="true" />}
           title="Tendencias"
           subtitle="Lo más escuchado de la comunidad"
+          actionTo="/community"
         />
         <HomeSongRow
           row={trending}
@@ -125,6 +129,8 @@ export default function InicioPage() {
           emptyDescription="Todavía no hay canciones públicas en la comunidad."
           emptyActionLabel="Explorar comunidad"
           emptyActionTo="/community"
+          errorIcon={<TrendingUp size={20} aria-hidden="true" />}
+          onErrorAction={() => void loadTrending()}
           {...rowProps}
         />
       </section>
@@ -134,6 +140,7 @@ export default function InicioPage() {
           icon={<Sparkles size={20} aria-hidden="true" />}
           title="Para ti"
           subtitle="Según tus géneros y estilos favoritos"
+          actionTo="/recommendations"
         />
         <HomeSongRow
           row={forYou}
@@ -141,6 +148,8 @@ export default function InicioPage() {
           emptyDescription="Crea canciones con descripción libre para que conozcamos tus gustos."
           emptyActionLabel="Crear primera canción"
           emptyActionTo="/create"
+          errorIcon={<Sparkles size={20} aria-hidden="true" />}
+          onErrorAction={() => void loadForYou()}
           {...rowProps}
         />
       </section>

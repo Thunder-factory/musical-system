@@ -1,12 +1,13 @@
-import { Link } from 'react-router-dom'
 import {
   AudioLines,
   AudioWaveform,
+  BookOpen,
   Languages,
   Music2,
   ScanFace,
   SlidersHorizontal,
 } from 'lucide-react'
+import QuickToolCard from './quick-tool-card'
 
 const QUICK_TOOLS = [
   {
@@ -14,6 +15,13 @@ const QUICK_TOOLS = [
     icon: Music2,
     title: 'Crear canción',
     desc: 'Música y letra desde tu idea',
+    featured: true,
+  },
+  {
+    to: '/library',
+    icon: BookOpen,
+    title: 'Biblioteca',
+    desc: 'Vuelve a tus canciones',
   },
   {
     to: '/humming',
@@ -50,23 +58,22 @@ const QUICK_TOOLS = [
 export function QuickToolsGrid() {
   return (
     <section aria-label="Accesos rápidos">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          Herramientas principales
+        </h2>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {QUICK_TOOLS.map((tool) => {
-          const Icon = tool.icon
           return (
-            <Link
+            <QuickToolCard
               key={tool.to}
               to={tool.to}
-              className="group flex items-center gap-3.5 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-black">
-                <Icon size={18} aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-white">{tool.title}</p>
-                <p className="truncate text-xs text-muted">{tool.desc}</p>
-              </div>
-            </Link>
+              icon={tool.icon}
+              title={tool.title}
+              description={tool.desc}
+              featured={tool.featured}
+            />
           )
         })}
       </div>

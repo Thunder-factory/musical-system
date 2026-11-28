@@ -1,4 +1,4 @@
-import { Upload, UsersRound } from 'lucide-react'
+import { Mic2, Upload, UsersRound } from 'lucide-react'
 
 import { Badge, Button } from '../../../components/ui'
 
@@ -16,10 +16,16 @@ export default function KaraokeHeader({
   onOpenJoin,
 }: KaraokeHeaderProps) {
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Karaoke</h1>
-        <p className="mt-1 text-sm text-muted">
+        <div className="flex items-center gap-2 text-primary">
+          <Mic2 size={18} aria-hidden="true" />
+          <span className="text-xs font-semibold uppercase tracking-[0.16em]">
+            Estudio de karaoke
+          </span>
+        </div>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">Karaoke</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted">
           Elige una canción y canta con su pista instrumental.
         </p>
       </div>

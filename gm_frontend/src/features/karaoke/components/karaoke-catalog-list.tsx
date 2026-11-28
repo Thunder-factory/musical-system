@@ -1,7 +1,8 @@
-import { Mic2, Music2, Pause, Play } from 'lucide-react'
+import { Mic2, Pause, Play } from 'lucide-react'
 
 import { Badge, Button, EmptyState } from '../../../components/ui'
 import type { KaraokeCatalogSong, MyKaraokeItem } from '../../../types'
+import { DEFAULT_AUDIO_COVER } from '../../../lib/media-assets'
 
 type Source = 'library' | 'community' | 'my-karaokes'
 
@@ -105,17 +106,11 @@ export default function KaraokeCatalogList({
               className="flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-transform hover:-translate-y-0.5"
             >
               <div className="relative aspect-square w-full overflow-hidden bg-card-hover">
-                {item.thumbnail_url ? (
-                  <img
-                    src={item.thumbnail_url}
-                    alt={`Portada de ${item.song_title}`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-muted">
-                    <Music2 size={36} aria-hidden="true" />
-                  </div>
-                )}
+                <img
+                  src={item.thumbnail_url ?? DEFAULT_AUDIO_COVER}
+                  alt={`Portada de ${item.song_title}`}
+                  className="h-full w-full object-cover"
+                />
                 {!isReady && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[var(--overlay)]">
                     <Badge variant={badge.variant}>{badge.label}</Badge>
@@ -153,17 +148,15 @@ export default function KaraokeCatalogList({
             className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-transform hover:-translate-y-0.5"
           >
             <div className="relative aspect-square w-full overflow-hidden bg-card-hover">
-              {song.thumbnail_url ? (
-                <img
-                  src={song.thumbnail_url}
-                  alt={`Portada de ${song.title}`}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-muted">
-                  <Music2 size={36} aria-hidden="true" />
-                </div>
-              )}
+              <img
+                src={song.thumbnail_url || DEFAULT_AUDIO_COVER}
+                alt={`Portada de ${song.title}`}
+                className="h-full w-full object-cover"
+                onError={(event) => {
+                  event.currentTarget.onerror = null
+                  event.currentTarget.src = DEFAULT_AUDIO_COVER
+                }}
+              />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-transparent to-transparent" />
               <button
                 type="button"
@@ -186,7 +179,9 @@ export default function KaraokeCatalogList({
             <div className="flex flex-1 flex-col gap-2.5 p-3.5">
               <div>
                 <p className="truncate text-sm font-semibold text-white">{song.title}</p>
-                {song.user_name && <p className="truncate text-xs text-muted">por {song.user_name}</p>}
+                {song.user_name && (
+                  <p className="truncate text-xs text-muted">por {song.user_name}</p>
+                )}
               </div>
 
               {tags.length > 0 && (

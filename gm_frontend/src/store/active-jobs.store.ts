@@ -5,13 +5,7 @@ import { useAuthStore } from './auth.store'
 
 export type ActiveJobKind = 'song' | 'humming' | 'stems' | 'translation' | 'faceswap' | 'mix'
 
-export type ActiveJobStatus =
-  | 'queued'
-  | 'processing'
-  | 'ready'
-  | 'completed'
-  | 'failed'
-  | 'error'
+export type ActiveJobStatus = 'queued' | 'processing' | 'ready' | 'completed' | 'failed' | 'error'
 
 export interface ActiveJob {
   id: string

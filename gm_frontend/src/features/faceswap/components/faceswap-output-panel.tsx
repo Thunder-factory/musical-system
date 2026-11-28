@@ -29,9 +29,12 @@ export default function FaceSwapOutputPanel({ jobId, title, ...state }: Props) {
       </div>
 
       {!jobId ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border-strong px-6 py-9 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border-strong bg-card-hover px-6 py-8 text-center">
           <Clapperboard size={32} className="text-muted" aria-hidden="true" />
-          <p className="text-sm text-muted">Tu video aparecerá aquí.</p>
+          <div>
+            <p className="text-sm font-semibold text-white">Aquí aparecerá tu video</p>
+            <p className="mt-1 text-xs text-muted">Completa los pasos para generarlo.</p>
+          </div>
           <ol className="flex flex-col gap-2 text-left text-sm">
             {STEPS.map((step, i) => (
               <li key={step} className="flex items-center gap-2 text-white">

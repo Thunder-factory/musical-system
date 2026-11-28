@@ -40,7 +40,7 @@ class SendPushTest(SimpleTestCase):
         self.assertIsNotNone(sent_message.android)
         self.assertEqual(sent_message.android.priority, 'high')
         self.assertIsNotNone(sent_message.android.notification)
-        self.assertEqual(sent_message.android.notification.channel_id, 'musicai_default')
+        self.assertEqual(sent_message.android.notification.channel_id, 'musicai_default_v2')
         self.assertEqual(sent_message.android.notification.sound, 'default')
 
 
@@ -126,6 +126,50 @@ class NotifyUserTest(TestCase):
                 'title': 'No se pudo generar el Karaoke',
                 'body': 'El procesamiento del Karaoke no pudo completarse.',
             },
+        )
+
+    @patch('apps.notifications.services.send_push')
+    def test_translation_failure_hides_technical_details_in_notification(self, send_push):
+        notify_user(
+            self.user,
+            type='translation_failed',
+            reference_id='translation-technical',
+            message='Error en el doblaje: Seed-VC falló en /opt/seed-vc/checkpoints.',
+        )
+
+        notification = Notification.objects.get(
+            user=self.user,
+            reference_id='translation-technical',
+        )
+        self.assertEqual(notification.message, 'La traducción no pudo completarse.')
+
+    @patch('apps.notifications.services.send_push')
+    def test_existing_translation_failure_is_sanitized_without_duplicate(self, send_push):
+        notify_user(
+            self.user,
+            type='translation_failed',
+            reference_id='translation-existing',
+            message='FileExistsError: ./checkpoints',
+        )
+        notification = Notification.objects.get(
+            user=self.user,
+            reference_id='translation-existing',
+        )
+        notification.message = 'Detalle técnico antiguo'
+        notification.save(update_fields=['message'])
+
+        notify_user(
+            self.user,
+            type='translation_failed',
+            reference_id='translation-existing',
+            message='No se pudo completar la traducción.',
+        )
+
+        notification.refresh_from_db()
+        self.assertEqual(notification.message, 'No se pudo completar la traducción.')
+        self.assertEqual(
+            Notification.objects.filter(event_key='translation_failed:translation-existing').count(),
+            1,
         )
 
     @patch('apps.notifications.services.send_push')

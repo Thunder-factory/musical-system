@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AudioWaveform } from 'lucide-react'
-
 import { EmptyState } from '../../../components/ui'
 import { refreshAuthBalance, useActiveJobsStore } from '../../../store/active-jobs.store'
 import { useAuthStore } from '../../../store/auth.store'
@@ -17,6 +16,7 @@ import {
   type StemJob,
 } from '../api/stems.api'
 import StemHistory from '../components/stem-history'
+import StemsPageHeader from '../components/stems-page-header'
 import StemResultCard from '../components/stem-result-card'
 import StemSourcePanel, { type StemSourceTab } from '../components/stem-source-panel'
 import { useStemJob } from '../hooks/useStemJob'
@@ -40,7 +40,10 @@ export default function StemsPage() {
   const removeJob = useActiveJobsStore((s) => s.removeJob)
 
   const { status, progress, stemFiles, error, loadingStatus } = useStemJob(activeJobId)
-  const { data: history = [], refetch } = useQuery({ queryKey: ['stem-jobs'], queryFn: getStemJobs })
+  const { data: history = [], refetch } = useQuery({
+    queryKey: ['stem-jobs'],
+    queryFn: getStemJobs,
+  })
 
   const selectedJob: StemJob | undefined = history.find((job) => job.id === activeJobId)
   const insufficientCredits = balance < STEM_CREDIT_COST
@@ -122,12 +125,7 @@ export default function StemsPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-6 px-4 pb-20 pt-6 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Separar pistas</h1>
-        <p className="mt-1 text-sm text-muted">
-          Extrae voz e instrumental de tus canciones o de un archivo propio.
-        </p>
-      </header>
+      <StemsPageHeader />
 
       <StemSourcePanel
         sourceTab={sourceTab}

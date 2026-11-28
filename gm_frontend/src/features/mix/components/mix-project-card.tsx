@@ -1,7 +1,8 @@
-import { ArrowRight, AudioWaveform, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { Badge, Button } from '../../../components/ui'
+import { DEFAULT_AUDIO_COVER } from '../../../lib/media-assets'
 import type { MixProject } from '../api/mix.api'
 
 const STATUS_META: Record<
@@ -32,8 +33,8 @@ export default function MixProjectCard({
   return (
     <article className="flex flex-col rounded-xl border border-border bg-card p-4 transition-all hover:border-border-strong hover:bg-card-hover">
       <div className="mb-3 flex items-start justify-between">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--gradient-primary)] text-black">
-          <AudioWaveform size={20} aria-hidden="true" />
+        <div className="h-10 w-10 overflow-hidden rounded-lg bg-card-hover">
+          <img src={DEFAULT_AUDIO_COVER} alt="" className="h-full w-full object-cover" />
         </div>
         <button
           type="button"

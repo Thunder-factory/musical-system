@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { RotateCcw, Upload } from 'lucide-react'
-
-import { Button, Input } from '../../../components/ui'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
-import {
-  formatSeconds,
-  HUMMING_CREDIT_COST,
-  MAX_HUMMING_SECONDS,
-  MIN_HUMMING_SECONDS,
-} from '../lib/humming-constants'
+import { useHummingUploadDuration } from '../hooks/useHummingUploadDuration'
+import { MAX_HUMMING_SECONDS, MIN_HUMMING_SECONDS } from '../lib/humming-constants'
 import { HummingRecorderMeter } from './humming-recorder-meter'
 import InspirationPanel from './inspiration-panel'
+import HummingPreview from './humming-preview'
+import HummingSourceSelector, { type HummingSourceMode } from './humming-source-selector'
+import HummingSubmitSummary from './humming-submit-summary'
+import HummingUploadPanel from './humming-upload-panel'
 
 interface HummingRecorderCardProps {
   busy: boolean
@@ -29,6 +25,7 @@ export default function HummingRecorderCard({
   const recorder = useAudioRecorder(MAX_HUMMING_SECONDS)
   const [uploaded, setUploaded] = useState<File | null>(null)
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
+  const [sourceMode, setSourceMode] = useState<HummingSourceMode>('record')
   const [title, setTitle] = useState('')
   const [sending, setSending] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -43,11 +40,24 @@ export default function HummingRecorderCard({
   )
 
   const isRecording = recorder.state === 'recording'
-  const source = uploaded ?? recorder.recording?.file ?? null
-  const previewUrl = uploadedUrl ?? recorder.recording?.url ?? null
-  const tooShort =
-    !uploaded && recorder.recording !== null && recorder.recording.seconds < MIN_HUMMING_SECONDS
-  const canSubmit = Boolean(source) && !tooShort && !busy && !sending && !isRecording
+  const source = sourceMode === 'upload' ? uploaded : (recorder.recording?.file ?? null)
+  const previewUrl = sourceMode === 'upload' ? uploadedUrl : (recorder.recording?.url ?? null)
+  const uploadedMetadata = useHummingUploadDuration(uploadedUrl)
+  const uploadedDuration = uploadedMetadata.duration
+  const uploadedDurationError = uploadedMetadata.error
+  const durationSeconds =
+    sourceMode === 'upload' ? uploadedDuration : (recorder.recording?.seconds ?? null)
+  const durationPending =
+    sourceMode === 'upload' &&
+    Boolean(uploaded) &&
+    uploadedDuration === null &&
+    !uploadedDurationError
+  const durationInvalid =
+    durationSeconds === null ||
+    durationSeconds < MIN_HUMMING_SECONDS ||
+    durationSeconds > MAX_HUMMING_SECONDS ||
+    Boolean(uploadedDurationError)
+  const canSubmit = Boolean(source) && !durationInvalid && !busy && !sending && !isRecording
 
   function clearUpload() {
     setUploaded(null)
@@ -57,23 +67,41 @@ export default function HummingRecorderCard({
     }
   }
 
+  function handleSourceModeChange(nextMode: HummingSourceMode) {
+    if (nextMode === sourceMode) {
+      return
+    }
+    if (nextMode === 'upload') {
+      recorder.reset()
+    } else {
+      clearUpload()
+    }
+    setSourceMode(nextMode)
+  }
+
   async function handleRecordClick() {
     if (isRecording) {
       recorder.stop()
       return
     }
+    setSourceMode('record')
     clearUpload()
     await recorder.start()
   }
 
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+  function handleFile(file: File) {
+    setSourceMode('upload')
+    recorder.reset()
+    setUploaded(file)
+    setUploadedUrl(URL.createObjectURL(file))
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) {
       return
     }
-    recorder.reset()
-    setUploaded(file)
-    setUploadedUrl(URL.createObjectURL(file))
+    handleFile(file)
   }
 
   async function handleSubmit() {
@@ -92,20 +120,37 @@ export default function HummingRecorderCard({
 
   return (
     <section
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:gap-5 sm:p-6"
       aria-labelledby="humming-recorder-title"
     >
-      <HummingRecorderMeter
-        state={recorder.state}
-        elapsed={recorder.elapsed}
-        disabled={busy || sending}
-        onRecordClick={() => void handleRecordClick()}
+      <HummingSourceSelector
+        mode={sourceMode}
+        disabled={busy || sending || isRecording}
+        onChange={handleSourceModeChange}
       />
 
-      <p className="text-sm text-muted">
-        Tararea con «na-na» o «la-la» en un lugar tranquilo. Detectamos melodía, ritmo y tonalidad
-        para crear versiones en distintos estilos.
-      </p>
+      {sourceMode === 'record' ? (
+        <HummingRecorderMeter
+          state={recorder.state}
+          elapsed={recorder.elapsed}
+          inputLevel={recorder.inputLevel}
+          disabled={busy || sending}
+          onRecordClick={() => void handleRecordClick()}
+        />
+      ) : (
+        <HummingUploadPanel
+          inputRef={fileInputRef}
+          disabled={busy || isRecording || sending}
+          onFileChange={handleFileChange}
+          onFileDrop={handleFile}
+        />
+      )}
+
+      {sourceMode === 'upload' && (
+        <p className="text-sm text-muted">
+          Sube un audio corto con tu melodía; detectaremos su ritmo y tonalidad.
+        </p>
+      )}
 
       <InspirationPanel
         disabled={busy || sending || isRecording}
@@ -116,86 +161,40 @@ export default function HummingRecorderCard({
         }}
       />
 
-      {previewUrl && (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-white">
-            {uploaded
-              ? uploaded.name
-              : `Tu grabación (${formatSeconds(recorder.recording?.seconds ?? 0)})`}
-          </p>
-          <audio controls src={previewUrl} className="w-full" />
-          {tooShort && (
-            <p className="text-xs text-warning">
-              La grabación es muy corta: graba al menos {MIN_HUMMING_SECONDS} segundos.
-            </p>
-          )}
-        </div>
-      )}
+      <HummingPreview
+        previewUrl={previewUrl}
+        sourceLabel={
+          uploaded ? uploaded.name : `Tu grabación (${recorder.recording?.seconds ?? 0}s)`
+        }
+        hasSource={Boolean(recorder.recording || uploaded)}
+        onDiscard={() => {
+          recorder.reset()
+          clearUpload()
+        }}
+      />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="audio/*,.webm,.ogg,.m4a,.mp4,.mp3,.wav,.aac,.flac"
-          onChange={handleFile}
-          className="sr-only"
-          id="humming-file"
-          disabled={busy || isRecording}
-        />
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={busy || isRecording}
-          onClick={() => fileInputRef.current?.click()}
-          leftIcon={<Upload size={14} aria-hidden="true" />}
-        >
-          Subir archivo de audio
-        </Button>
-        {(recorder.recording || uploaded) && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              recorder.reset()
-              clearUpload()
-            }}
-            leftIcon={<RotateCcw size={14} aria-hidden="true" />}
-          >
-            Descartar
-          </Button>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Input
-          id="humming-title"
-          aria-label="Título (opcional)"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          maxLength={200}
-          placeholder="Título (opcional)"
-          className="flex-1"
-        />
-        <Button
-          onClick={handleSubmit}
-          disabled={!canSubmit}
-          loading={sending}
-          costCredits={HUMMING_CREDIT_COST}
-        >
-          Crear canciones
-        </Button>
-      </div>
-
-      {(recorder.error || submitError) && (
-        <p className="text-sm text-error" role="alert">
-          {recorder.error ?? submitError}{' '}
-          {noCredits && (
-            <Link to="/payments" className="font-semibold text-primary underline">
-              Recargar créditos
-            </Link>
-          )}
-        </p>
-      )}
+      <HummingSubmitSummary
+        sourceName={
+          sourceMode === 'upload'
+            ? (uploaded?.name ?? null)
+            : recorder.recording
+              ? 'Tu grabación'
+              : null
+        }
+        durationSeconds={durationSeconds}
+        durationPending={durationPending}
+        durationError={uploadedDurationError}
+        minimumSeconds={MIN_HUMMING_SECONDS}
+        maximumSeconds={MAX_HUMMING_SECONDS}
+        title={title}
+        disabled={busy}
+        sending={sending}
+        canSubmit={canSubmit}
+        errorMessage={recorder.error ?? submitError}
+        noCredits={noCredits}
+        onTitleChange={setTitle}
+        onSubmit={() => void handleSubmit()}
+      />
     </section>
   )
 }

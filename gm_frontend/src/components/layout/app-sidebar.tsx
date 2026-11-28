@@ -4,7 +4,7 @@ import { Sparkles, X } from 'lucide-react'
 
 import { cn } from '../../lib/cn'
 import { Badge, Button } from '../ui'
-import { APP_NAV_GROUPS } from './app-nav'
+import { APP_NAV_GROUPS, HOME_NAV_ITEM } from './app-nav'
 
 interface AppSidebarProps {
   open: boolean
@@ -69,7 +69,27 @@ export default function AppSidebar({
 
           <div className="mx-1 border-t border-border" aria-hidden="true" />
 
-          <nav className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-1 py-2" aria-label="Navegación principal">
+          <nav
+            className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-1 py-2"
+            aria-label="Navegación principal"
+          >
+            <NavLink
+              to={HOME_NAV_ITEM.to}
+              end
+              onClick={onClose}
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+                  isActive
+                    ? 'bg-primary font-semibold text-black'
+                    : 'text-muted hover:bg-card-hover hover:text-white'
+                )
+              }
+            >
+              {HOME_NAV_ITEM.icon}
+              <span className="truncate">{HOME_NAV_ITEM.label}</span>
+            </NavLink>
+
             {APP_NAV_GROUPS.map((group) => (
               <div key={group.title}>
                 <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted/75">
@@ -117,12 +137,7 @@ export default function AppSidebar({
                 <p className="mb-2 mt-0.5 text-xs leading-snug text-muted">
                   Obtén créditos extra para crear.
                 </p>
-                <Button
-                  size="sm"
-                  className="w-full"
-                  loading={checkingPlan}
-                  onClick={onOpenUpgrade}
-                >
+                <Button size="sm" className="w-full" loading={checkingPlan} onClick={onOpenUpgrade}>
                   Mejorar plan
                 </Button>
               </>

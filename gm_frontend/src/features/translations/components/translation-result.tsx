@@ -63,10 +63,10 @@ export default function TranslationResult({ job }: { job: TranslationJob }) {
   const showOriginal = Boolean(lyrics?.frases.some((phrase) => phrase.original))
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-      <div className="flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-black">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex aspect-video max-h-[min(50vh,32rem)] items-center justify-center overflow-hidden rounded-xl bg-black">
         {videoUrl ? (
-          <video src={videoUrl} controls playsInline className="h-full w-full" />
+          <video src={videoUrl} controls playsInline className="h-full w-full object-contain" />
         ) : videoError ? (
           <p className="text-sm text-error">{videoError}</p>
         ) : (
@@ -74,8 +74,9 @@ export default function TranslationResult({ job }: { job: TranslationJob }) {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
+          size="sm"
           loading={downloading === 'video'}
           onClick={() => void handleDownload('video')}
           leftIcon={<Download size={16} aria-hidden="true" />}
@@ -83,6 +84,7 @@ export default function TranslationResult({ job }: { job: TranslationJob }) {
           Descargar video
         </Button>
         <Button
+          size="sm"
           variant="secondary"
           loading={downloading === 'audio'}
           onClick={() => void handleDownload('audio')}
@@ -92,31 +94,37 @@ export default function TranslationResult({ job }: { job: TranslationJob }) {
         </Button>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-        <dt className="text-muted">Idiomas</dt>
-        <dd className="text-white">
-          {LANGUAGE_NAMES[lyrics?.idioma_origen ?? ''] ?? lyrics?.idioma_origen ?? '—'} →{' '}
-          {LANGUAGE_NAMES[job.target_language] ?? job.target_language}
-        </dd>
-        <dt className="text-muted">Duración</dt>
-        <dd className="tabular-nums text-white">{formatDuration(job.source_duration_seconds)}</dd>
+      <dl className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-card-hover px-3 py-2 text-xs">
+        <div className="flex items-center gap-1.5">
+          <dt className="text-muted">Idiomas</dt>
+          <dd className="text-white">
+            {LANGUAGE_NAMES[lyrics?.idioma_origen ?? ''] ?? lyrics?.idioma_origen ?? '—'} →{' '}
+            {LANGUAGE_NAMES[job.target_language] ?? job.target_language}
+          </dd>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <dt className="text-muted">Duración</dt>
+          <dd className="tabular-nums text-white">{formatDuration(job.source_duration_seconds)}</dd>
+        </div>
         {typeof job.details.segundos_proceso === 'number' && (
-          <>
+          <div className="flex items-center gap-1.5">
             <dt className="text-muted">Tiempo de proceso</dt>
             <dd className="tabular-nums text-white">
               {formatDuration(job.details.segundos_proceso)}
             </dd>
-          </>
+          </div>
         )}
-        <dt className="text-muted">Créditos</dt>
-        <dd className="tabular-nums text-white">{job.credits_used}</dd>
+        <div className="flex items-center gap-1.5">
+          <dt className="text-muted">Créditos</dt>
+          <dd className="tabular-nums text-white">{job.credits_used}</dd>
+        </div>
       </dl>
 
       {lyrics && lyrics.frases.length > 0 && (
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-white">Letra traducida</h3>
           {lyrics.resumen && <p className="text-xs italic text-muted">{lyrics.resumen}</p>}
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-border">
+          <div className="scrollbar-hidden max-h-72 overflow-y-auto rounded-xl border border-border">
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-card-hover">
                 <tr className="text-left text-muted">

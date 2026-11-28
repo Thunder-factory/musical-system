@@ -1,0 +1,46 @@
+# Entornos locales
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Control de versiones y automatización local
+.git/
+.gitignore
+.github/
+.agents/
+.codex/
+
+# Cachés y bytecode
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Pruebas y documentación no necesarias en runtime
+tests/
+**/tests/
+docs/
+*.md
+
+# Datos y scripts usados únicamente para entrenar el modelo
+ml/data/
+ml/dataset_generator.py
+ml/train_model.py
+
+# Archivos locales y temporales
+media/
+staticfiles/
+*.log
+celerybeat-schedule
+*.sqlite3
+
+# Archivos de desarrollo y herramientas locales
+Dockerfile.dev
+docker-compose*.yml
+scripts/probar*.py

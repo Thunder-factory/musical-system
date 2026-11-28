@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import {
-  getFaceSwapErrorMessage,
-  getFaceSwapJobs,
-  getFaceSwapTemplates,
-} from '../api/faceswap.api'
+import { getFaceSwapErrorMessage, getFaceSwapJobs, getFaceSwapTemplates } from '../api/faceswap.api'
 import FaceSwapForm from '../components/faceswap-form'
 import FaceSwapHistory from '../components/faceswap-history'
 import FaceSwapOutputPanel from '../components/faceswap-output-panel'
 import { useFaceSwapActions } from '../hooks/useFaceSwapActions'
 import { useFaceSwapJob } from '../hooks/useFaceSwapJob'
 import { FACESWAP_ACTIVE_STATUSES } from '../types/faceswap.types'
+import FaceSwapPageHeader from '../components/faceswap-page-header'
 
 export default function FaceSwapPage() {
   const queryClient = useQueryClient()
@@ -57,13 +54,8 @@ export default function FaceSwapPage() {
   const errorOf = (failed: boolean, err: unknown) => (failed ? getFaceSwapErrorMessage(err) : null)
 
   return (
-    <div className="flex flex-col gap-5 px-4 pb-16 pt-4 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Cambiar caras</h1>
-        <p className="mt-1 text-sm text-muted">
-          Pon tu cara en un video corto: sube una foto, elige el video y descárgalo listo.
-        </p>
-      </header>
+    <div className="flex flex-col gap-4 px-4 pb-16 pt-6 sm:gap-6 sm:px-8">
+      <FaceSwapPageHeader />
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div ref={formRef} className="min-w-0 scroll-mt-4">

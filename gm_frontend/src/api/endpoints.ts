@@ -123,5 +123,6 @@ export const ENDPOINTS = {
   },
   assistant: {
     chat: '/assistant/chat/',
+    transcribe: '/assistant/transcribe/',
   },
 } as const

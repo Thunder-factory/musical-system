@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react'
-import {
-  AudioWaveform,
-  Globe,
-  ListPlus,
-  Lock,
-  Mic2,
-  SlidersHorizontal,
-  Trash2,
-} from 'lucide-react'
+import { AudioWaveform, Globe, ListPlus, Lock, Mic2, SlidersHorizontal, Trash2 } from 'lucide-react'
 
 import type { DropdownMenuItem } from '../../../components/ui'
+import { DEFAULT_AUDIO_COVER, isMixExportAudio } from '../../../lib/media-assets'
 import { getSongThumbnailUrl, type LibrarySong } from '../api/songs.api'
 
 export function formatSongDuration(seconds?: number): string {
@@ -29,12 +22,24 @@ export function formatSongDate(iso: string): string {
 }
 
 export function useSongCover(song: LibrarySong) {
-  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(song.thumbnail_url ?? null)
+  const usesDefaultCover =
+    isMixExportAudio(song.audio_s3_key) || (!song.thumbnail_url && song.source_type === 'uploaded')
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(
+    usesDefaultCover ? DEFAULT_AUDIO_COVER : (song.thumbnail_url ?? null)
+  )
   const [coverLoading, setCoverLoading] = useState(
-    !song.thumbnail_url && Boolean(song.thumbnail_s3_key)
+    !usesDefaultCover && !song.thumbnail_url && Boolean(song.thumbnail_s3_key)
   )
 
   useEffect(() => {
+    const shouldUseDefault =
+      isMixExportAudio(song.audio_s3_key) ||
+      (!song.thumbnail_url && song.source_type === 'uploaded')
+    if (shouldUseDefault) {
+      setThumbnailUrl(DEFAULT_AUDIO_COVER)
+      setCoverLoading(false)
+      return
+    }
     if (song.thumbnail_url) {
       setThumbnailUrl(song.thumbnail_url)
       setCoverLoading(false)
@@ -66,7 +71,7 @@ export function useSongCover(song: LibrarySong) {
     return () => {
       cancelled = true
     }
-  }, [song.id, song.thumbnail_url, song.thumbnail_s3_key])
+  }, [song.audio_s3_key, song.id, song.source_type, song.thumbnail_url, song.thumbnail_s3_key])
 
   return { thumbnailUrl, setThumbnailUrl, coverLoading }
 }

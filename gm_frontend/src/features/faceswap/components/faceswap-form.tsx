@@ -72,7 +72,7 @@ export default function FaceSwapForm(props: Props) {
       <FaceSwapStep
         number={1}
         title="Tu foto"
-        hint="Una sola cara, de frente y bien iluminada."
+        hint="Una foto clara y de frente."
         done={Boolean(photo)}
       >
         <PhotoPicker file={photo} onChange={setPhoto} disabled={locked} />

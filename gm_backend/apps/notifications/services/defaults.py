@@ -19,3 +19,16 @@ _DEFAULTS = {
     'credit_low': ('Créditos bajos', 'Quedan pocos créditos disponibles en tu cuenta.'),
     'system': ('Notificación', ''),
 }
+
+
+def public_notification_message(notification_type: str, message: str | None) -> str:
+    """Evita mostrar detalles técnicos en notificaciones de traducción fallida."""
+    text = (message or '').strip()
+    if notification_type != 'translation_failed':
+        return text or _DEFAULTS.get(notification_type, ('Notificación', ''))[1]
+
+    normalized = text.lower()
+    technical_markers = ('traceback', 'file "', 'fileexistserror', '/opt/', 'seed-vc', 'seedvc', 'checkpoints')
+    if any(marker in normalized for marker in technical_markers):
+        return _DEFAULTS['translation_failed'][1]
+    return text or _DEFAULTS['translation_failed'][1]

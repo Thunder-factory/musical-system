@@ -53,16 +53,18 @@ export default function FaceSwapHistoryRow({
     <li
       className={cn(
         'flex items-center gap-2 rounded-xl border bg-card pr-2 transition-colors hover:bg-card-hover',
-        selected ? 'border-primary' : 'border-transparent'
+        selected
+          ? 'border-primary bg-primary-soft shadow-[inset_0_0_0_1px_var(--color-primary)]'
+          : 'border-transparent'
       )}
     >
       <button
         type="button"
         onClick={onSelect}
-        aria-current={selected ? 'true' : undefined}
-        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left"
+        aria-pressed={selected}
+        className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-left"
       >
-        <span className="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-card-hover">
+        <span className="flex h-11 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-card-hover">
           {thumbnailUrl ? (
             <img src={thumbnailUrl} alt="" className="h-full w-full object-cover" />
           ) : (
@@ -72,7 +74,11 @@ export default function FaceSwapHistoryRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-white">{name}</span>
           <span className="block text-xs text-muted">
-            {new Date(job.created_at).toLocaleString()}
+            {new Date(job.created_at).toLocaleDateString('es-ES', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
           </span>
         </span>
         <Badge variant={meta.variant}>

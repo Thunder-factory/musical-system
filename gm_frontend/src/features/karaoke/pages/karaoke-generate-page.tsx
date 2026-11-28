@@ -1,10 +1,13 @@
 import { ArrowLeft, Mic2, Music2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 
 import { Button } from '../../../components/ui'
 import { useAuthStore } from '../../../store/auth.store'
 import { GenerateAlertCard, GeneratingView } from '../components/generate-status-card'
 import { useKaraokeGeneration } from '../hooks/useKaraokeGeneration'
+import { getSongDetail } from '../../songs/api/songs.api'
+import { DEFAULT_AUDIO_COVER, isMixExportAudio } from '../../../lib/media-assets'
 
 export default function KaraokeGeneratePage() {
   const { songId } = useParams<{ songId: string }>()
@@ -13,7 +16,32 @@ export default function KaraokeGeneratePage() {
   }
   const creditBalance = useAuthStore((s) => s.user?.credit_balance ?? 0)
   const songTitle = state?.songTitle ?? 'Canción'
-  const thumbnailUrl = state?.thumbnailUrl ?? null
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(state?.thumbnailUrl ?? null)
+
+  useEffect(() => {
+    if (!songId || state?.thumbnailUrl) {
+      return
+    }
+    let cancelled = false
+    getSongDetail(songId)
+      .then((song) => {
+        if (!cancelled) {
+          setThumbnailUrl(
+            isMixExportAudio(song.audio_s3_key) || song.source_type === 'uploaded'
+              ? DEFAULT_AUDIO_COVER
+              : (song.thumbnail_url ?? null)
+          )
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setThumbnailUrl(null)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [songId, state?.thumbnailUrl])
 
   const { stage, activeStep, errorMessage, start, reset, cancelAndGoBack } = useKaraokeGeneration(
     songId,

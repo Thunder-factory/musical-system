@@ -63,10 +63,10 @@ export default function FaceSwapResult({ jobId }: Props) {
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm font-semibold text-success">
           <CheckCircle2 size={16} aria-hidden="true" />
-          Tu video está listo
+          Video listo para descargar
         </p>
         <Button
-          variant="secondary"
+          variant="primary"
           size="sm"
           loading={downloading}
           onClick={() => void download()}
@@ -82,7 +82,7 @@ export default function FaceSwapResult({ jobId }: Props) {
           controls
           playsInline
           onError={onVideoError}
-          className="max-h-[60vh] w-full rounded-lg bg-night object-contain"
+          className="max-h-[70vh] w-full rounded-xl border border-border-strong bg-night object-contain"
         />
       ) : error ? (
         <div className="flex flex-col items-start gap-3 rounded-lg bg-card-hover px-4 py-4">
@@ -99,7 +99,7 @@ export default function FaceSwapResult({ jobId }: Props) {
           </Button>
         </div>
       ) : (
-        <div className="flex h-48 items-center justify-center gap-2 rounded-lg bg-night text-sm text-muted">
+        <div className="flex h-56 items-center justify-center gap-2 rounded-xl bg-night text-sm text-muted">
           <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
           Cargando video…
         </div>

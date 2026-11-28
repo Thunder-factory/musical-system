@@ -2,7 +2,7 @@ import { Download, QrCode, ShieldCheck, Smartphone, Users, Bell } from 'lucide-r
 
 // Descarga directa del APK de la última versión publicada (no abre la página del repositorio).
 const APP_DOWNLOAD_URL =
-  'https://github.com/mopy1/musicai-mobile/releases/latest/download/app-release.apk'
+  'https://github.com/Thunder-factory/musical-system/releases/latest/download/music-ai.apk'
 
 const BENEFITS = [
   {

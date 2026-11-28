@@ -1,6 +1,6 @@
 import sys
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.test import TestCase
 from django.test import override_settings
@@ -33,6 +33,21 @@ class KaraokeCreditTests(TestCase):
             status='ready',
             audio_s3_key='songs/test.wav',
         )
+
+    def test_uploaded_song_falls_back_to_english_when_language_is_undetected(self):
+        from apps.karaoke.tasks import _transcribe_with_language_fallback
+
+        model = Mock()
+        model.transcribe.side_effect = [
+            {'segments': []},
+            {'language': 'en', 'segments': []},
+        ]
+
+        result = _transcribe_with_language_fallback(model, '/tmp/vocals.wav', None)
+
+        self.assertEqual(result['language'], 'en')
+        self.assertEqual(model.transcribe.call_args_list[0].kwargs['language'], None)
+        self.assertEqual(model.transcribe.call_args_list[1].kwargs['language'], 'en')
 
     def test_my_library_excludes_failed_tracks_but_keeps_active_tracks(self):
         active_track = KaraokeTrack.objects.create(song=self.song, status='processing')

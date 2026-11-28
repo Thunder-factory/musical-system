@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AudioWaveform, Plus } from 'lucide-react'
+import { AudioWaveform } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { Button, EmptyState, useConfirm } from '../../../components/ui'
@@ -7,6 +7,7 @@ import { toast } from '../../../store/toast.store'
 import { getSongDetail } from '../../songs/api/songs.api'
 import { deleteMixProject, getMixProjects, type MixProject } from '../api/mix.api'
 import CreateMixModal from '../components/create-mix-modal'
+import MixPageHeader from '../components/mix-page-header'
 import MixProjectCard from '../components/mix-project-card'
 
 export default function MixPage() {
@@ -71,17 +72,7 @@ export default function MixPage() {
 
   return (
     <div className="min-h-full px-6 pb-20 pt-7 text-white sm:px-8">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Mix DJ</h1>
-          <p className="mt-1 text-sm text-muted">
-            Organiza y mezcla pistas en una línea de tiempo.
-          </p>
-        </div>
-        <Button variant="primary" leftIcon={<Plus size={15} />} onClick={() => setShowCreate(true)}>
-          Nuevo proyecto
-        </Button>
-      </header>
+      <MixPageHeader onCreate={() => setShowCreate(true)} />
 
       {pendingSongId && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-border bg-primary-soft px-4 py-3 text-sm">

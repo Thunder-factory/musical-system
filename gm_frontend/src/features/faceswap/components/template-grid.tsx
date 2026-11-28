@@ -45,12 +45,19 @@ export default function TemplateGrid({
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl bg-card-hover px-4 py-8 text-center">
-        <p className="text-sm text-error">{errorMessage ?? 'No se pudieron cargar las plantillas.'}</p>
+        <p className="text-sm text-error">
+          {errorMessage ?? 'No se pudieron cargar las plantillas.'}
+        </p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button variant="secondary" size="sm" onClick={onRetry} leftIcon={<RotateCw size={14} />}>
             Reintentar
           </Button>
-          <Button variant="secondary" size="sm" onClick={onUseOwnClip} leftIcon={<Upload size={14} />}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onUseOwnClip}
+            leftIcon={<Upload size={14} />}
+          >
             Subir mi clip
           </Button>
         </div>
@@ -63,7 +70,12 @@ export default function TemplateGrid({
       <div className="flex flex-col items-center gap-3 rounded-xl bg-card-hover px-4 py-8 text-center">
         <Clapperboard size={28} className="text-muted" aria-hidden="true" />
         <p className="text-sm text-muted">Aún no hay plantillas. Sube tu propio clip.</p>
-        <Button variant="secondary" size="sm" onClick={onUseOwnClip} leftIcon={<Upload size={14} />}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onUseOwnClip}
+          leftIcon={<Upload size={14} />}
+        >
           Subir mi clip
         </Button>
       </div>

@@ -43,11 +43,16 @@ export interface AssistantChatResponse {
   actions: AssistantAction[]
 }
 
+export interface AssistantTranscriptionResponse {
+  text: string
+}
+
 /** Mensaje en memoria del chat (incluye errores locales que no se envían). */
 export interface ChatMessage {
   id: string
   role: AssistantRole
   content: string
+  source?: 'text' | 'voice'
   actions?: AssistantAction[]
   /** `error`: mensaje local de fallo, nunca se envía al backend. */
   kind: 'normal' | 'error'

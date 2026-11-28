@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Flame, Music2, Plus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Flame, Music2 } from 'lucide-react'
 
 import { Button, EmptyState } from '../../../components/ui'
 import { toast } from '../../../store/toast.store'
@@ -14,12 +13,12 @@ import {
   type CommunityStats,
 } from '../api/community.api'
 import CommunityFilters from '../components/community-filters'
+import CommunityPageHeader from '../components/community-page-header'
 import CommunitySongGrid from '../components/community-song-grid'
 import CommunityStatsRow from '../components/community-stats-row'
 import { useCommunityPlayback } from '../hooks/useCommunityPlayback'
 
 export default function CommunityPage() {
-  const navigate = useNavigate()
   const [songs, setSongs] = useState<CommunitySong[]>([])
   const [stats, setStats] = useState<CommunityStats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -53,8 +52,7 @@ export default function CommunityPage() {
           query
             ? trending.filter(
                 (s) =>
-                  s.title.toLowerCase().includes(query) ||
-                  s.user_name.toLowerCase().includes(query)
+                  s.title.toLowerCase().includes(query) || s.user_name.toLowerCase().includes(query)
               )
             : trending
         )
@@ -80,7 +78,9 @@ export default function CommunityPage() {
 
   useEffect(() => {
     void loadFeed(1, 'Todos', '')
-    getCommunityStats().then(setStats).catch(() => {})
+    getCommunityStats()
+      .then(setStats)
+      .catch(() => {})
   }, [loadFeed])
 
   function handleSearchSubmit(e: FormEvent) {
@@ -90,23 +90,8 @@ export default function CommunityPage() {
 
   return (
     <div className="min-h-full px-6 pb-20 pt-7 text-white sm:px-8">
-      <div className="mb-6 flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Comunidad</h1>
-            <p className="mt-1 text-sm text-muted">
-              Explora y escucha creaciones de otros usuarios.
-            </p>
-          </div>
-          <Button
-            variant="primary"
-            leftIcon={<Plus size={15} />}
-            onClick={() => navigate('/library')}
-          >
-            Publicar canción
-          </Button>
-        </div>
-
+      <CommunityPageHeader />
+      <div className="mb-6">
         <CommunityFilters
           search={search}
           activeTag={activeTag}

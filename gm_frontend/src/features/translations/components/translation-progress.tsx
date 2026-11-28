@@ -1,4 +1,4 @@
-import { Check, LoaderCircle } from 'lucide-react'
+import { Check, ChevronRight, Circle, Clock3, LoaderCircle } from 'lucide-react'
 
 import { cn } from '../../../lib/cn'
 import type { TranslationJob } from '../api/translations.api'
@@ -17,7 +17,9 @@ function ProgressBar({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
-        <span className={cn('text-sm font-semibold', tone === 'error' ? 'text-error' : 'text-white')}>
+        <span
+          className={cn('text-sm font-semibold', tone === 'error' ? 'text-error' : 'text-white')}
+        >
           {label}
         </span>
         <span className="text-xs tabular-nums text-muted">{safe}%</span>
@@ -66,10 +68,14 @@ export default function TranslationProgress({
   }
 
   const failed = job.status === 'failed'
+  const queued = job.status === 'queued' || job.stage === 'en_cola'
   const currentIndex = TRANSLATION_STAGES.findIndex((stage) => stage.key === job.stage)
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4" aria-live="polite">
+    <div
+      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4"
+      aria-live="polite"
+    >
       <ProgressBar
         label={failed ? 'La traducción falló' : stageLabel(job.stage)}
         percent={job.progress_pct}
@@ -84,32 +90,50 @@ export default function TranslationProgress({
         )
       ) : (
         <>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Etapas del doblaje">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-muted">Etapas del doblaje</span>
+            {queued && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-1.5 py-1 text-[11px] text-warning">
+                <Clock3 size={12} aria-hidden="true" />
+                En cola
+              </span>
+            )}
+          </div>
+          <ol
+            className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1"
+            aria-label="Etapas del doblaje"
+          >
             {TRANSLATION_STAGES.map((stage, index) => {
               const done = currentIndex > index
               const active = currentIndex === index
               return (
-                <li
-                  key={stage.key}
-                  className={cn(
-                    'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs',
-                    active
-                      ? 'bg-primary-soft text-white'
-                      : done
-                        ? 'text-success'
-                        : 'text-muted'
+                <li key={stage.key} className="flex shrink-0 items-center gap-1">
+                  <span
+                    className={cn(
+                      'flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] leading-tight',
+                      active ? 'bg-primary-soft text-white' : done ? 'text-success' : 'text-muted'
+                    )}
+                  >
+                    {active ? (
+                      <LoaderCircle
+                        size={12}
+                        className="shrink-0 animate-spin text-primary"
+                        aria-hidden="true"
+                      />
+                    ) : done ? (
+                      <Check size={12} className="shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Circle size={10} className="shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{stage.label}</span>
+                  </span>
+                  {index < TRANSLATION_STAGES.length - 1 && (
+                    <ChevronRight
+                      size={12}
+                      className="shrink-0 text-border-strong"
+                      aria-hidden="true"
+                    />
                   )}
-                >
-                  {active ? (
-                    <LoaderCircle size={12} className="shrink-0 animate-spin text-primary" aria-hidden="true" />
-                  ) : done ? (
-                    <Check size={12} className="shrink-0" aria-hidden="true" />
-                  ) : (
-                    <span aria-hidden="true" className="shrink-0">
-                      •
-                    </span>
-                  )}
-                  <span className="truncate">{stage.label}</span>
                 </li>
               )
             })}

@@ -30,7 +30,7 @@ export default function FaceSwapSourceStep(props: Props) {
     <FaceSwapStep
       number={2}
       title="Video base"
-      hint="Elige una plantilla o sube un clip propio."
+      hint="Elige una plantilla o sube tu clip."
       done={Boolean(videoSrc)}
     >
       <SourceTabs mode={mode} onModeChange={props.onModeChange} disabled={disabled}>
@@ -59,10 +59,8 @@ export default function FaceSwapSourceStep(props: Props) {
       {videoSrc && (
         <div className="flex flex-col gap-3 border-t border-border pt-3">
           <div>
-            <h3 className="text-sm font-bold text-white">¿A quién le cambiamos la cara?</h3>
-            <p className="mt-0.5 text-xs text-muted">
-              Opcional. Útil si aparece más de una persona.
-            </p>
+            <h3 className="text-sm font-bold text-white">Selecciona una cara</h3>
+            <p className="mt-0.5 text-xs text-muted">Opcional si aparece más de una persona.</p>
           </div>
           <FaceTargetPicker
             key={props.sourceKey ?? videoSrc}

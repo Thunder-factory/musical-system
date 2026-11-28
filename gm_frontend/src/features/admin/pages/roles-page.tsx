@@ -64,9 +64,7 @@ export default function RolesPage() {
             className="flex items-center justify-between rounded-xl border border-border bg-card p-5"
           >
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {r.label}
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">{r.label}</p>
               <p className="mt-1.5 text-3xl font-black tabular-nums text-white">
                 {loading ? '…' : r.count.toLocaleString('es-ES')}
               </p>
@@ -94,11 +92,12 @@ export default function RolesPage() {
             </tr>
           </thead>
           <tbody>
-            {roles.map((role, i) => (
-              <tr key={role.name} className={i % 2 === 0 ? 'bg-surface' : 'bg-night'}>
-                <td className="px-4 py-3 font-mono text-sm font-bold text-primary">
-                  {role.name}
-                </td>
+            {roles.map((role) => (
+              <tr
+                key={role.name}
+                className="border-t border-border bg-card transition-colors hover:bg-card-hover"
+              >
+                <td className="px-4 py-3 font-mono text-sm font-bold text-primary">{role.name}</td>
                 <td className="px-4 py-3 text-sm text-muted">{role.description}</td>
                 <td className="px-4 py-3 font-semibold tabular-nums text-white">
                   {loading ? '…' : role.count.toLocaleString('es-ES')}

@@ -109,6 +109,7 @@ export interface KaraokeCatalogSong {
   id: string
   title: string
   thumbnail_url?: string
+  source_type?: 'generated' | 'uploaded'
   source: 'library' | 'community'
   user_name?: string
   tags?: string[]

@@ -8,6 +8,8 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from apps.translations.services.translation_service import public_translation_error
+
 logger = logging.getLogger(__name__)
 
 FINAL_STATES = {'completed', 'failed'}
@@ -60,9 +62,11 @@ def _mark_failed(job_id: str, message: str, progress: int | None = None):
     from apps.credits.services.credit_service import release_reservation
     from apps.translations.models import TranslationJob
 
+    logger.error('Traducción %s falló: %s', job_id, message)
+    public_message = public_translation_error(message)
     updates = {
         'status': 'failed',
-        'error_message': message[:1000],
+        'error_message': public_message,
         'completed_at': timezone.now(),
         'updated_at': timezone.now(),
     }
@@ -85,7 +89,7 @@ def _mark_failed(job_id: str, message: str, progress: int | None = None):
             logger.exception('No se pudo liberar la reserva de traducción %s', job_id)
     if updated:
         try:
-            _notify_translation_failure(job_id, message)
+            _notify_translation_failure(job_id, public_message)
         except Exception:
             logger.exception('No se pudo notificar la traducción fallida %s', job_id)
 
@@ -243,7 +247,7 @@ def poll_translation_job(self, job_id: str):
                 _settle_credits(locked)
             except Exception as exc:
                 locked.status = 'failed'
-                locked.error_message = str(exc)
+                locked.error_message = public_translation_error(str(exc))
                 locked.completed_at = timezone.now()
                 locked.save(update_fields=['status', 'error_message', 'completed_at', 'updated_at'])
                 settlement_error = str(exc)
@@ -271,7 +275,7 @@ def poll_translation_job(self, job_id: str):
 
         if settlement_error is not None:
             try:
-                _notify_translation_failure(job_id, settlement_error)
+                _notify_translation_failure(job_id, public_translation_error(settlement_error))
             except Exception:
                 logger.exception('No se pudo notificar la traducción fallida %s', job_id)
             return

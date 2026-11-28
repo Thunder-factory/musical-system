@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
-import { Button, FormField, Input } from '../../../components/ui'
-import { cn } from '../../../lib/cn'
+import { Button, FormField, Input, Select } from '../../../components/ui'
 import type { TranslationConfig } from '../api/translations.api'
 import { LANGUAGE_NAMES } from '../lib/translation-constants'
 import TranslationVideoPicker from './translation-video-picker'
@@ -49,7 +48,7 @@ export default function TranslationForm({
   const languageOptions = useMemo(
     () =>
       config.languages.map((item) => ({
-        ...item,
+        value: item.code,
         label: LANGUAGE_NAMES[item.code] ?? item.label,
       })),
     [config.languages]
@@ -58,7 +57,7 @@ export default function TranslationForm({
   const canSubmit = Boolean(file) && !busy && !insufficientCredits
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
       <TranslationVideoPicker config={config} file={file} disabled={busy} onChange={onFileChange} />
 
       {fileError && (
@@ -67,30 +66,13 @@ export default function TranslationForm({
         </p>
       )}
 
-      <fieldset className="flex flex-col gap-2" disabled={busy}>
-        <legend className="mb-1.5 text-xs font-semibold text-muted">Idioma de destino</legend>
-        <div className="flex flex-wrap gap-2">
-          {languageOptions.map((option) => {
-            const selected = option.code === language
-            return (
-              <button
-                key={option.code}
-                type="button"
-                onClick={() => onLanguageChange(option.code)}
-                aria-pressed={selected}
-                className={cn(
-                  'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
-                  selected
-                    ? 'border-primary bg-primary text-black'
-                    : 'border-border-strong bg-card-hover text-white hover:border-primary'
-                )}
-              >
-                {option.label}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
+      <Select
+        label="Idioma de destino"
+        value={language}
+        options={languageOptions}
+        onChange={onLanguageChange}
+        disabled={busy}
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField label="Título de la canción (opcional)">
@@ -112,10 +94,6 @@ export default function TranslationForm({
           />
         </FormField>
       </div>
-      <p className="-mt-2 text-xs text-muted">
-        Indicar título y artista ayuda a alinear la letra con mayor precisión.
-      </p>
-
       {(insufficientCredits || noCreditsError) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-border bg-primary-soft px-4 py-3 text-sm">
           <span className="text-white">
