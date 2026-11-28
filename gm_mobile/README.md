@@ -1,0 +1,37 @@
+# flutter_application_1
+
+A new Flutter project.
+
+## Getting Started
+
+This project is a starting point for a Flutter application.
+
+A few resources to get you started if this is your first Flutter project:
+
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
+
+
+## generar versiones de iconos
+
+```text
+mdpi:    48 × 48
+hdpi:    72 × 72
+xhdpi:   96 × 96
+xxhdpi: 144 × 144
+xxxhdpi:192 × 192
+```
+`debe existir el icono en la ruta`
+```bash
+gm_mobile/assets/icon/logo.png
+```
+Luego se ejecuta
+```bash
+cd gm_mobile
+dart run flutter_launcher_icons
+```

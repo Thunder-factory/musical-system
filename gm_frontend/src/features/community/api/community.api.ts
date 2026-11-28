@@ -5,7 +5,9 @@ export interface CommunitySong {
   id: string
   title: string
   description: string | null
+  audio_s3_key: string | null
   thumbnail_s3_key: string | null
+  thumbnail_url: string | null
   tags: { id: number; name: string; category: string }[]
   play_count: number
   like_count: number

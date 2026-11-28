@@ -97,18 +97,47 @@ export default function EnhancePanel({
           className="inline-flex items-center gap-2 font-semibold text-white"
         >
           <Sparkles size={18} className="text-primary" aria-hidden="true" />
-          Mejorar con IA
+          Mejoras con IA
         </h3>
         <p className="mt-1 text-sm text-muted">
-          Elige cualquier estilo y la IA rehace tu canción en ese estilo, conservando tu melodía.
-          Partimos solo de la versión que más se le parece.
+          Elige un estilo para crear otra versión conservando tu melodía.
         </p>
       </div>
 
+      {job.enhancements.length > 0 && (
+        <section
+          className="flex flex-col gap-3"
+          aria-labelledby="humming-enhancement-results-title"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h4 id="humming-enhancement-results-title" className="text-sm font-semibold text-white">
+              Versiones mejoradas
+            </h4>
+            <span className="text-xs text-muted">
+              {job.enhancements.length}{' '}
+              {job.enhancements.length === 1 ? 'solicitud' : 'solicitudes'}
+            </span>
+          </div>
+          <ul className="flex flex-col gap-2" aria-label="Versiones mejoradas con IA">
+            {job.enhancements.map((item) => (
+              <EnhancementRow
+                key={item.id}
+                item={item}
+                job={job}
+                refresh={refresh}
+                versionLabel={versionLabel}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
       {!catalog.available ? (
-        <p className="text-sm text-muted">La mejora con IA no está disponible por ahora.</p>
+        <p className="border-t border-border-strong/60 pt-4 text-sm text-muted">
+          La mejora con IA no está disponible por ahora.
+        </p>
       ) : (
-        <>
+        <div className="flex flex-col gap-4 border-t border-border-strong/60 pt-4">
           <EnhanceStylePicker
             groups={groups}
             fidelities={catalog.fidelities}
@@ -131,7 +160,7 @@ export default function EnhancePanel({
               Mejorar con IA
             </Button>
             <span className="text-xs text-muted">
-              Recibirás varias versiones para elegir. Tarda de 30 s a 2 minutos.
+              Cuesta {cost} {cost === 1 ? 'crédito' : 'créditos'} y tarda de 30 s a 2 minutos.
             </span>
           </div>
 
@@ -145,21 +174,7 @@ export default function EnhancePanel({
               )}
             </p>
           )}
-        </>
-      )}
-
-      {job.enhancements.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label="Versiones mejoradas con IA">
-          {job.enhancements.map((item) => (
-            <EnhancementRow
-              key={item.id}
-              item={item}
-              job={job}
-              refresh={refresh}
-              versionLabel={versionLabel}
-            />
-          ))}
-        </ul>
+        </div>
       )}
     </section>
   )

@@ -1,4 +1,5 @@
-import { Sparkles, TrendingUp } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Sparkles } from 'lucide-react'
 
 import { EmptyState } from '../../../components/ui'
 import HomeSongCard, { type HomeSong } from '../../songs/components/home-song-card'
@@ -11,6 +12,8 @@ interface HomeSongRowProps {
   emptyDescription: string
   emptyActionLabel: string
   emptyActionTo: string
+  errorIcon: ReactNode
+  onErrorAction: () => void
   activeId?: string
   isPlaying: boolean
   loadingId: string | null
@@ -23,6 +26,8 @@ export default function HomeSongRow({
   emptyDescription,
   emptyActionLabel,
   emptyActionTo,
+  errorIcon,
+  onErrorAction,
   activeId,
   isPlaying,
   loadingId,
@@ -30,9 +35,12 @@ export default function HomeSongRow({
 }: HomeSongRowProps) {
   if (row.loading) {
     return (
-      <div className="flex gap-4 overflow-x-auto pb-2">
+      <div className="scrollbar-hidden flex gap-3 overflow-x-auto pb-2 sm:gap-4">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-[280px] w-[200px] shrink-0 animate-pulse rounded-2xl bg-card-hover" />
+          <div
+            key={i}
+            className="h-[280px] w-[200px] shrink-0 animate-pulse rounded-2xl bg-card-hover"
+          />
         ))}
       </div>
     )
@@ -41,11 +49,11 @@ export default function HomeSongRow({
   if (row.error) {
     return (
       <EmptyState
-        icon={<TrendingUp size={20} aria-hidden="true" />}
+        icon={errorIcon}
         title="No se pudieron cargar las canciones"
         description="Ocurrió un problema de conexión. Intenta de nuevo en unos instantes."
-        actionLabel="Crear canción"
-        actionTo="/create"
+        actionLabel="Reintentar"
+        onAction={onErrorAction}
       />
     )
   }
@@ -63,12 +71,13 @@ export default function HomeSongRow({
   }
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-2">
+    <div className="scrollbar-hidden flex gap-3 overflow-x-auto pb-2 sm:gap-4">
       {row.songs.map((song) => (
         <HomeSongCard
           key={song.id}
           song={song}
           onPlay={onPlay}
+          isActive={activeId === `song:${song.id}`}
           isPlaying={activeId === `song:${song.id}` && isPlaying}
           isLoading={loadingId === song.id}
         />

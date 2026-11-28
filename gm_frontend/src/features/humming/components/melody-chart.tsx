@@ -79,17 +79,20 @@ export default function MelodyChart({ chart }: { chart: HummingChart }) {
       aria-labelledby="melody-chart-title"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3
-          id="melody-chart-title"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-white"
-        >
-          <ChartLine size={16} className="text-primary" aria-hidden="true" />
-          Tu tarareo vs. la canción
-        </h3>
+        <div>
+          <h3
+            id="melody-chart-title"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white"
+          >
+            <ChartLine size={16} className="text-primary" aria-hidden="true" />
+            Qué tan cerca estuvo tu tarareo
+          </h3>
+          <p className="mt-1 text-xs text-muted">Comparamos tu voz con la melodía detectada.</p>
+        </div>
         {inTune !== null && (
           <p className="text-xs text-white/75">
-            Tu voz estuvo a menos de medio tono de la melodía el{' '}
-            <span className="font-semibold text-white">{inTune} %</span> del tiempo
+            Coincidencia melódica:{' '}
+            <span className="font-semibold text-white">{inTune}% del tiempo</span>
           </p>
         )}
       </div>
@@ -102,7 +105,7 @@ export default function MelodyChart({ chart }: { chart: HummingChart }) {
           viewBox={`0 0 ${CHART_W} ${CHART_H}`}
           className="h-auto w-full touch-none rounded-md bg-card"
           role="img"
-          aria-label={`Gráfico de alturas: tu voz y la melodía de la canción durante ${Math.round(duration)} segundos`}
+          aria-label={`Gráfico de alturas: tu voz y la melodía de referencia durante ${Math.round(duration)} segundos`}
           onPointerMove={handleMove}
           onPointerDown={handleMove}
           onPointerLeave={() => setHoverT(null)}
@@ -204,8 +207,8 @@ export default function MelodyChart({ chart }: { chart: HummingChart }) {
       </div>
 
       <p className="text-xs text-muted">
-        La línea es la altura real de tu voz; las barras naranjas, las notas detectadas; y las
-        azules, la melodía ajustada al pulso.
+        Cómo leerlo: la línea muestra tu voz; las barras naranjas, las notas detectadas; y las
+        barras azules, la melodía de referencia.
       </p>
     </section>
   )

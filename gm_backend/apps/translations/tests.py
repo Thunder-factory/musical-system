@@ -10,6 +10,7 @@ from apps.credits.models import CreditReservation
 from apps.translations.models import TranslationJob
 from apps.translations.services.translation_service import (
     TranslationValidationError,
+    public_translation_error,
     request_translation,
     validate_video_file,
 )
@@ -28,6 +29,22 @@ def _probe_output(duration=60.0, streams=('video', 'audio')):
 
 def _video(name='clip.mp4', content=b'fake-video-bytes'):
     return SimpleUploadedFile(name, content, content_type='video/mp4')
+
+
+class TranslationErrorMessageTests(TestCase):
+    def test_seedvc_error_is_not_exposed_to_user(self):
+        message = (
+            'Error en el doblaje: Seed-VC falló (código 1): '
+            'FileExistsError: [Errno 17] File exists: ./checkpoints'
+        )
+        self.assertEqual(
+            public_translation_error(message),
+            'No se pudo preparar la voz del cantante. '
+            'El servicio de voz no está disponible en este momento. Intenta de nuevo más tarde.',
+        )
+
+    def test_friendly_error_is_preserved(self):
+        self.assertEqual(public_translation_error('Sin voz cantada'), 'Sin voz cantada')
 
 
 class VideoValidationTests(TestCase):

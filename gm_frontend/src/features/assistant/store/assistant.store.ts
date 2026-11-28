@@ -15,7 +15,7 @@ interface AssistantState {
   messages: ChatMessage[]
   setOpen: (open: boolean) => void
   /** Envía una pregunta del usuario con la ruta actual como contexto. */
-  send: (text: string, page: string) => Promise<void>
+  send: (text: string, page: string, source?: 'text' | 'voice') => Promise<void>
   /** Reintenta la última pregunta tras un error. */
   retry: (page: string) => Promise<void>
   reset: () => void
@@ -36,7 +36,8 @@ export const useAssistantStore = create<AssistantState>()((set, get) => {
       const reply: ChatMessage = {
         id: newId(),
         role: 'assistant',
-        content: data.reply || 'No tengo una respuesta para eso, prueba a preguntarlo de otra forma.',
+        content:
+          data.reply || 'No tengo una respuesta para eso, prueba a preguntarlo de otra forma.',
         actions: data.actions.slice(0, 3),
         kind: 'normal',
       }
@@ -60,12 +61,18 @@ export const useAssistantStore = create<AssistantState>()((set, get) => {
     typing: false,
     messages: [],
     setOpen: (open) => set({ open }),
-    send: async (text, page) => {
+    send: async (text, page, source = 'text') => {
       const content = text.trim().slice(0, MAX_CONTENT)
       if (!content || get().typing) {
         return
       }
-      const message: ChatMessage = { id: newId(), role: 'user', content, kind: 'normal' }
+      const message: ChatMessage = {
+        id: newId(),
+        role: 'user',
+        content,
+        source,
+        kind: 'normal',
+      }
       set((state) => ({ messages: [...state.messages, message] }))
       await request(page)
     },

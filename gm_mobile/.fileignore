@@ -1,0 +1,7 @@
+# Directorios que se excluirán
+assets/
+dist/
+
+# archivos especificos
+.env
+README.md

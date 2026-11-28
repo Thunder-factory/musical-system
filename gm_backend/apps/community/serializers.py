@@ -13,7 +13,7 @@ class CommunitySongSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Song
         fields = [
-            'id', 'title', 'description', 'thumbnail_s3_key', 'thumbnail_url',
+            'id', 'title', 'description', 'audio_s3_key', 'thumbnail_s3_key', 'thumbnail_url',
             'tags', 'play_count', 'like_count',
             'user_name', 'is_liked', 'created_at',
         ]

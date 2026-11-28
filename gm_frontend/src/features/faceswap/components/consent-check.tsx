@@ -19,9 +19,9 @@ export default function ConsentCheck({ checked, onChange, disabled = false }: Pr
         className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-primary)]"
       />
       <span className="text-white">
-        Confirmo que la foto es mía o tengo permiso de la persona.
+        Confirmo que tengo permiso para usar esta foto.
         <span className="mt-0.5 block text-xs text-muted">
-          La foto y tu clip se borran al terminar; solo guardamos el video final.
+          La foto y el clip se eliminan al terminar; solo guardamos el resultado.
         </span>
       </span>
     </label>

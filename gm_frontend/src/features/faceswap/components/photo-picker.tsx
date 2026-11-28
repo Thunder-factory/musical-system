@@ -98,7 +98,13 @@ export default function PhotoPicker({ file, onChange, disabled = false }: Props)
           </span>
         </button>
       )}
-      <input ref={inputRef} type="file" accept={PHOTO_ACCEPT} className="hidden" onChange={onInput} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept={PHOTO_ACCEPT}
+        className="hidden"
+        onChange={onInput}
+      />
       {error && (
         <p className="px-1 text-xs text-error" role="alert">
           {error}

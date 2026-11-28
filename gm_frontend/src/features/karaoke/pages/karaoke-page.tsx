@@ -13,6 +13,7 @@ import JoinRoomModal from '../components/join-room-modal'
 import KaraokeCatalogList from '../components/karaoke-catalog-list'
 import KaraokeHeader from '../components/karaoke-header'
 import UploadSongModal from '../components/upload-song-modal'
+import { DEFAULT_AUDIO_COVER } from '../../../lib/media-assets'
 
 type Source = 'library' | 'community' | 'my-karaokes'
 
@@ -95,7 +96,8 @@ export default function KaraokePage() {
     const catalogSong: KaraokeCatalogSong = {
       id: song.id,
       title: song.title,
-      thumbnail_url: song.thumbnail_url,
+      thumbnail_url: song.thumbnail_url ?? DEFAULT_AUDIO_COVER,
+      source_type: 'uploaded',
       source: 'library',
       tags: song.tags?.map((tag) => tag.name) ?? [],
     }

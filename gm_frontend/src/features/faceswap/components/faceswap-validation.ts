@@ -42,10 +42,16 @@ export async function validateClip(
   if (!VIDEO_EXTS.includes(fileExtension(file.name))) {
     return { error: 'Solo se aceptan videos MP4, MOV o WEBM.', duration: null }
   }
+  if (file.size === 0) {
+    return { error: 'El video está vacío.', duration: null }
+  }
   if (file.size > FACESWAP_MAX_VIDEO_MB * MB) {
     return { error: `El video excede el límite de ${FACESWAP_MAX_VIDEO_MB} MB.`, duration: null }
   }
   const seconds = await readDuration(file)
+  if (!Number.isFinite(seconds)) {
+    return { error: 'No se pudo leer el video. Elige un archivo válido.', duration: null }
+  }
   if (Number.isFinite(seconds) && seconds > FACESWAP_MAX_SECONDS + 0.5) {
     return {
       error: `El video debe durar como máximo ${FACESWAP_MAX_SECONDS} segundos.`,

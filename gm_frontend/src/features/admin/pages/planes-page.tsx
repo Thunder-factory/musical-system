@@ -105,9 +105,7 @@ export default function PlanesPage() {
             type="button"
             onClick={() => setTab(key)}
             className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
-              tab === key
-                ? 'bg-primary text-black'
-                : 'bg-card-hover text-muted hover:text-white'
+              tab === key ? 'bg-primary text-black' : 'bg-card-hover text-muted hover:text-white'
             }`}
           >
             {label}
@@ -129,8 +127,11 @@ export default function PlanesPage() {
               </tr>
             </thead>
             <tbody>
-              {plans.map((plan, i) => (
-                <tr key={plan.id} className={i % 2 === 0 ? 'bg-surface' : 'bg-night'}>
+              {plans.map((plan) => (
+                <tr
+                  key={plan.id}
+                  className="border-t border-border bg-card transition-colors hover:bg-card-hover"
+                >
                   <td className="px-4 py-3">
                     <p className="font-semibold text-white">{plan.name}</p>
                     <p className="font-mono text-xs text-muted">{plan.slug}</p>

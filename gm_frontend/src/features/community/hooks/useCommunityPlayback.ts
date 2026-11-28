@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useGlobalAudioPlayer } from '../../../components/player/use-global-audio-player'
 import { toast } from '../../../store/toast.store'
 import { getSongPlayUrl, getSongThumbnailUrl } from '../../songs/api/songs.api'
+import { DEFAULT_AUDIO_COVER, isMixExportAudio } from '../../../lib/media-assets'
 import type { CommunitySong } from '../api/community.api'
 
 export function useCommunityPlayback() {
@@ -10,8 +11,14 @@ export function useCommunityPlayback() {
   const [activeSong, setActiveSong] = useState<CommunitySong | null>(null)
   const [showLyrics, setShowLyrics] = useState(false)
 
-  const { track: globalTrack, isPlaying, playTrack, pause, updateTrack, audioRef } =
-    useGlobalAudioPlayer()
+  const {
+    track: globalTrack,
+    isPlaying,
+    playTrack,
+    pause,
+    updateTrack,
+    audioRef,
+  } = useGlobalAudioPlayer()
 
   async function handlePlay(song: CommunitySong, resolvedCoverUrl?: string) {
     const trackId = `song:${song.id}`
@@ -29,18 +36,22 @@ export function useCommunityPlayback() {
     try {
       const [url, thumb] = await Promise.all([
         getSongPlayUrl(song.id),
-        resolvedCoverUrl
-          ? Promise.resolve(resolvedCoverUrl)
-          : song.thumbnail_s3_key
-            ? getSongThumbnailUrl(song.id).catch(() => undefined)
-            : Promise.resolve(undefined),
+        isMixExportAudio(song.audio_s3_key)
+          ? Promise.resolve(DEFAULT_AUDIO_COVER)
+          : resolvedCoverUrl
+            ? Promise.resolve(resolvedCoverUrl)
+            : song.thumbnail_s3_key
+              ? getSongThumbnailUrl(song.id).catch(() => undefined)
+              : Promise.resolve(song.thumbnail_url || DEFAULT_AUDIO_COVER),
       ])
       playTrack({
         id: trackId,
         audioUrl: url,
         title: song.title,
         subtitle: song.tags[0]?.name,
-        coverUrl: thumb ?? undefined,
+        coverUrl: isMixExportAudio(song.audio_s3_key)
+          ? DEFAULT_AUDIO_COVER
+          : thumb || song.thumbnail_url || DEFAULT_AUDIO_COVER,
         showLyrics: false,
         onToggleLyrics: () => {
           setShowLyrics((value) => {

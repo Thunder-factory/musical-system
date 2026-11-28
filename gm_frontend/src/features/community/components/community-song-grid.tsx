@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Heart, LoaderCircle, Music2, Pause, Play } from 'lucide-react'
 
 import { Badge } from '../../../components/ui'
+import { DEFAULT_AUDIO_COVER, isMixExportAudio } from '../../../lib/media-assets'
 import { toast } from '../../../store/toast.store'
 import { getSongThumbnailUrl } from '../../songs/api/songs.api'
 import { recordPlay, toggleLike, type CommunitySong } from '../api/community.api'
@@ -36,15 +37,26 @@ function CommunitySongCard({
   isLoading: boolean
 }) {
   const [song, setSong] = useState(initial)
-  const [coverUrl, setCoverUrl] = useState<string | undefined>(undefined)
+  const usesDefaultCover = isMixExportAudio(song.audio_s3_key)
+  const [coverUrl, setCoverUrl] = useState<string | undefined>(
+    usesDefaultCover ? DEFAULT_AUDIO_COVER : song.thumbnail_url || DEFAULT_AUDIO_COVER
+  )
 
   useEffect(() => {
     setSong(initial)
   }, [initial])
 
   useEffect(() => {
+    if (isMixExportAudio(song.audio_s3_key)) {
+      setCoverUrl(DEFAULT_AUDIO_COVER)
+      return
+    }
+    if (song.thumbnail_url) {
+      setCoverUrl(song.thumbnail_url)
+      return
+    }
     if (!song.thumbnail_s3_key) {
-      setCoverUrl(undefined)
+      setCoverUrl(DEFAULT_AUDIO_COVER)
       return
     }
     let cancelled = false
@@ -58,7 +70,7 @@ function CommunitySongCard({
     return () => {
       cancelled = true
     }
-  }, [song.id, song.thumbnail_s3_key])
+  }, [song.audio_s3_key, song.id, song.thumbnail_s3_key, song.thumbnail_url])
 
   async function handleLike() {
     try {
@@ -71,7 +83,8 @@ function CommunitySongCard({
 
   const initials = song.user_name
     ? song.user_name
-        .split(' ')
+        .trim()
+        .split(/\s+/)
         .map((n) => n[0])
         .join('')
         .slice(0, 2)
@@ -83,7 +96,15 @@ function CommunitySongCard({
     <article className="overflow-hidden rounded-2xl border border-card-hover bg-card transition-colors hover:border-primary">
       <div className="relative h-60 overflow-hidden bg-card-hover">
         {coverUrl ? (
-          <img src={coverUrl} alt={song.title} className="h-full w-full object-cover" />
+          <img
+            src={coverUrl || DEFAULT_AUDIO_COVER}
+            alt={song.title}
+            className="h-full w-full object-cover"
+            onError={(event) => {
+              event.currentTarget.onerror = null
+              setCoverUrl(DEFAULT_AUDIO_COVER)
+            }}
+          />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-[var(--gradient-primary)] text-black/60">
             <Music2 size={44} aria-hidden="true" />
@@ -103,9 +124,7 @@ function CommunitySongCard({
             recordPlay(song.id, 0).catch(() => {})
             onPlay(song, coverUrl)
           }}
-          aria-label={
-            isActive && isPlaying ? `Pausar ${song.title}` : `Reproducir ${song.title}`
-          }
+          aria-label={isActive && isPlaying ? `Pausar ${song.title}` : `Reproducir ${song.title}`}
           className="absolute bottom-3.5 right-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-black shadow-[var(--shadow)] transition-transform hover:scale-105 hover:bg-primary-hover"
         >
           {isLoading ? (
@@ -120,7 +139,7 @@ function CommunitySongCard({
 
       <div className="p-4.5 p-5">
         <div className="mb-3 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--gradient-primary)] text-xs font-bold text-black">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary-border bg-primary-soft text-xs font-bold text-primary">
             {initials}
           </div>
           <div className="min-w-0">
@@ -154,7 +173,9 @@ function CommunitySongCard({
               type="button"
               onClick={() => void handleLike()}
               aria-pressed={song.is_liked}
-              aria-label={song.is_liked ? `Quitar me gusta a ${song.title}` : `Me gusta ${song.title}`}
+              aria-label={
+                song.is_liked ? `Quitar me gusta a ${song.title}` : `Me gusta ${song.title}`
+              }
               className={`flex items-center gap-1.5 transition-colors ${
                 song.is_liked ? 'text-error' : 'hover:text-white'
               }`}

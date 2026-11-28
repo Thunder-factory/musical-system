@@ -4,16 +4,18 @@ import type { HummingJob } from '../api/humming.api'
 import { STAGE_LABELS } from '../lib/humming-constants'
 
 export function HummingInitialProgress({ job }: { job: HummingJob }) {
-  const label = STAGE_LABELS[job.stage] ?? (job.status === 'queued' ? 'En cola…' : 'Procesando…')
+  const statusLabel = job.status === 'queued' ? 'En cola' : 'Analizando tu melodía'
+  const detailLabel = STAGE_LABELS[job.stage] ?? 'Preparando el análisis…'
   return (
     <div className="flex flex-col gap-3" aria-live="polite">
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-2 text-sm font-medium text-white">
           <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-          {label}
+          {statusLabel}
         </span>
         <span className="text-xs tabular-nums text-muted">{job.progress}%</span>
       </div>
+      <p className="-mt-2 text-xs text-muted">{detailLabel}</p>
       <div className="h-2 overflow-hidden rounded-full bg-card-hover">
         <div
           className="h-full rounded-full bg-primary transition-all duration-300"
@@ -48,8 +50,8 @@ export function HummingAiProgress({ job }: { job: HummingJob }) {
         <span className="inline-flex items-center gap-2 text-sm font-medium text-white">
           <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
           {aiListas > 0
-            ? 'Escucha las listas mientras producimos las demás con IA…'
-            : 'Produciendo tus versiones con IA…'}
+            ? 'Escucha las versiones listas mientras creamos las demás…'
+            : 'Creando versiones con IA…'}
         </span>
         <span className="text-xs tabular-nums text-muted">
           {aiTotal > 0

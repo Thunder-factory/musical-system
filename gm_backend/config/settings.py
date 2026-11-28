@@ -173,6 +173,7 @@ REST_FRAMEWORK = {
     # Solo se aplican a vistas con throttle_classes explícito (no hay throttling global).
     'DEFAULT_THROTTLE_RATES': {
         'assistant': '30/hour',
+        'assistant_transcription': '10/hour',
     },
 }
 
@@ -319,6 +320,16 @@ GEMINI_MODEL = config('GEMINI_MODEL', default='gemini-3.8-flash')
 # Asistente de onboarding (modelo de lenguaje). Sin clave, el endpoint responde 503.
 ANTHROPIC_API_KEY = config('ANTHROPIC_API_KEY', default='')
 ASSISTANT_MODEL = config('ASSISTANT_MODEL', default='claude-haiku-5-5')
+
+# Transcripción de comandos de voz del asistente mediante Groq Whisper.
+GROQ_API_KEY = config('GROQ_API_KEY', default='')
+GROQ_BASE_URL = config('GROQ_BASE_URL', default='https://api.groq.com/openai/v1')
+GROQ_MODEL = config('GROQ_MODEL', default='whisper-large-v3')
+GROQ_LANGUAGE = config('GROQ_LANGUAGE', default='auto')
+AI_AUDIO_MAX_MB = config('AI_AUDIO_MAX_MB', cast=int, default=20)
+AI_TRANSCRIPTION_TIMEOUT_SECONDS = config(
+    'AI_TRANSCRIPTION_TIMEOUT_SECONDS', cast=int, default=60,
+)
 
 # Muestra en consola el consumo de tokens del asistente (logger.info en apps.assistant).
 LOGGING = {

@@ -1,7 +1,8 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { Info, Video } from 'lucide-react'
 
 import { Button } from '../../../components/ui'
+import { cn } from '../../../lib/cn'
 import {
   FACESWAP_MAX_SECONDS,
   FACESWAP_MAX_VIDEO_MB,
@@ -22,10 +23,9 @@ export default function ClipUploader({ file, previewUrl, onChange, disabled = fa
   const [duration, setDuration] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
+  const [dragging, setDragging] = useState(false)
 
-  async function onInput(e: ChangeEvent<HTMLInputElement>) {
-    const next = e.target.files?.[0]
-    e.target.value = ''
+  async function handle(next: File | undefined) {
     if (!next) {
       return
     }
@@ -39,6 +39,18 @@ export default function ClipUploader({ file, previewUrl, onChange, disabled = fa
       return
     }
     onChange(next)
+  }
+
+  function onInput(e: ChangeEvent<HTMLInputElement>) {
+    const next = e.target.files?.[0]
+    e.target.value = ''
+    void handle(next)
+  }
+
+  function onDrop(e: DragEvent<HTMLButtonElement>) {
+    e.preventDefault()
+    setDragging(false)
+    void handle(e.dataTransfer.files[0])
   }
 
   return (
@@ -71,18 +83,35 @@ export default function ClipUploader({ file, previewUrl, onChange, disabled = fa
           type="button"
           disabled={disabled || reading}
           onClick={() => inputRef.current?.click()}
-          className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border-strong px-4 py-6 text-center transition-colors hover:border-primary disabled:opacity-60"
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          className={cn(
+            'flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+            dragging
+              ? 'border-primary bg-primary-soft'
+              : 'border-border-strong hover:border-primary'
+          )}
         >
           <Video size={26} className="text-primary" aria-hidden="true" />
           <span className="text-sm font-medium text-white">
-            {reading ? 'Leyendo video…' : 'Selecciona un clip de tu equipo'}
+            {reading ? 'Leyendo video…' : 'Arrastra tu clip aquí o selecciona desde tu equipo'}
           </span>
           <span className="text-xs text-muted">
             MP4, MOV o WEBM · máx. {FACESWAP_MAX_SECONDS} s y {FACESWAP_MAX_VIDEO_MB} MB
           </span>
         </button>
       )}
-      <input ref={inputRef} type="file" accept={VIDEO_ACCEPT} className="hidden" onChange={onInput} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept={VIDEO_ACCEPT}
+        className="hidden"
+        onChange={onInput}
+      />
       {error && (
         <p className="px-1 text-xs text-error" role="alert">
           {error}

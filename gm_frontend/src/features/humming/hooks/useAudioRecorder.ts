@@ -25,12 +25,16 @@ function pickMime(): { mime: string; ext: string } | null {
 export function useAudioRecorder(maxSeconds: number) {
   const [state, setState] = useState<RecorderState>('idle')
   const [elapsed, setElapsed] = useState(0)
+  const [inputLevel, setInputLevel] = useState(0)
   const [recording, setRecording] = useState<Recording | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const levelFrameRef = useRef<number | null>(null)
+  const audioContextRef = useRef<AudioContext | null>(null)
+  const analyserRef = useRef<AnalyserNode | null>(null)
   const startedAtRef = useRef(0)
   const urlRef = useRef<string | null>(null)
 
@@ -41,6 +45,44 @@ export function useAudioRecorder(maxSeconds: number) {
     }
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
+    if (levelFrameRef.current !== null) {
+      cancelAnimationFrame(levelFrameRef.current)
+      levelFrameRef.current = null
+    }
+    analyserRef.current = null
+    if (audioContextRef.current) {
+      void audioContextRef.current.close()
+      audioContextRef.current = null
+    }
+    setInputLevel(0)
+  }, [])
+
+  const startInputMeter = useCallback((stream: MediaStream) => {
+    if (typeof window === 'undefined' || !window.AudioContext) {
+      return
+    }
+
+    const context = new window.AudioContext()
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 256
+    analyser.smoothingTimeConstant = 0.8
+    context.createMediaStreamSource(stream).connect(analyser)
+    audioContextRef.current = context
+    analyserRef.current = analyser
+    void context.resume().catch(() => undefined)
+
+    const data = new Uint8Array(analyser.fftSize)
+    const updateLevel = () => {
+      analyser.getByteTimeDomainData(data)
+      let sum = 0
+      for (const sample of data) {
+        const normalized = (sample - 128) / 128
+        sum += normalized * normalized
+      }
+      setInputLevel(Math.min(1, Math.sqrt(sum / data.length) * 4))
+      levelFrameRef.current = requestAnimationFrame(updateLevel)
+    }
+    updateLevel()
   }, [])
 
   const revokeUrl = useCallback(() => {
@@ -79,6 +121,7 @@ export function useAudioRecorder(maxSeconds: number) {
     revokeUrl()
     setRecording(null)
     streamRef.current = stream
+    startInputMeter(stream)
     const chunks: Blob[] = []
     const recorder = new MediaRecorder(stream, { mimeType: format.mime })
     recorderRef.current = recorder
@@ -111,7 +154,7 @@ export function useAudioRecorder(maxSeconds: number) {
         stop()
       }
     }, 100)
-  }, [maxSeconds, releaseStream, revokeUrl, stop])
+  }, [maxSeconds, releaseStream, revokeUrl, startInputMeter, stop])
 
   const reset = useCallback(() => {
     stop()
@@ -119,6 +162,7 @@ export function useAudioRecorder(maxSeconds: number) {
     revokeUrl()
     setRecording(null)
     setElapsed(0)
+    setInputLevel(0)
     setError(null)
     setState('idle')
   }, [releaseStream, revokeUrl, stop])
@@ -135,5 +179,5 @@ export function useAudioRecorder(maxSeconds: number) {
     [releaseStream, revokeUrl]
   )
 
-  return { state, elapsed, recording, error, start, stop, reset }
+  return { state, elapsed, inputLevel, recording, error, start, stop, reset }
 }

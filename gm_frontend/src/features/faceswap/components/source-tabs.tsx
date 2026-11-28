@@ -37,8 +37,10 @@ export default function SourceTabs({ mode, onModeChange, disabled = false, child
               disabled={disabled}
               onClick={() => onModeChange(tab.mode)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition-colors disabled:opacity-60',
-                active ? 'bg-surface font-bold text-white' : 'text-muted hover:text-white'
+                'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60',
+                active
+                  ? 'bg-surface font-bold text-white'
+                  : 'text-muted hover:bg-surface/60 hover:text-white'
               )}
             >
               {tab.icon}

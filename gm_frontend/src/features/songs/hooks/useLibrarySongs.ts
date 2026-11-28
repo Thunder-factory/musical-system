@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { useGlobalAudioPlayer } from '../../../components/player/use-global-audio-player'
 import { toast } from '../../../store/toast.store'
+import { DEFAULT_AUDIO_COVER, isMixExportAudio } from '../../../lib/media-assets'
 import {
   deleteSong,
   getLibrary,
@@ -18,8 +19,14 @@ export function useLibrarySongs() {
   const [activeSong, setActiveSong] = useState<LibrarySong | null>(null)
   const [showLyrics, setShowLyrics] = useState(false)
 
-  const { track: globalTrack, isPlaying, playTrack, pause, updateTrack, audioRef } =
-    useGlobalAudioPlayer()
+  const {
+    track: globalTrack,
+    isPlaying,
+    playTrack,
+    pause,
+    updateTrack,
+    audioRef,
+  } = useGlobalAudioPlayer()
 
   useEffect(() => {
     let cancelled = false
@@ -65,7 +72,11 @@ export function useLibrarySongs() {
         audioUrl: url,
         title: song.title || 'Sin título',
         subtitle: song.genre ?? undefined,
-        coverUrl: song.thumbnail_url,
+        coverUrl:
+          isMixExportAudio(song.audio_s3_key) ||
+          (!song.thumbnail_url && song.source_type === 'uploaded')
+            ? DEFAULT_AUDIO_COVER
+            : song.thumbnail_url,
         showLyrics: false,
         onToggleLyrics: () => {
           setShowLyrics((value) => {

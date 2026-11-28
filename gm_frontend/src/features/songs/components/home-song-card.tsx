@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { LoaderCircle, Music2, Pause, Play } from 'lucide-react'
 
+import { cn } from '../../../lib/cn'
 import { getSongThumbnailUrl } from '../api/songs.api'
 
 export interface HomeSong {
@@ -15,6 +16,7 @@ export interface HomeSong {
 interface HomeSongCardProps {
   song: HomeSong
   onPlay: (song: HomeSong) => void
+  isActive: boolean
   isPlaying: boolean
   isLoading: boolean
 }
@@ -47,11 +49,18 @@ function useCover(song: HomeSong) {
   return url
 }
 
-export function HomeSongCard({ song, onPlay, isPlaying, isLoading }: HomeSongCardProps) {
+export function HomeSongCard({ song, onPlay, isActive, isPlaying, isLoading }: HomeSongCardProps) {
   const cover = useCover(song)
 
   return (
-    <div className="group relative w-[200px] shrink-0 overflow-hidden rounded-2xl border border-card-hover bg-card transition-colors hover:border-primary">
+    <div
+      className={cn(
+        'group relative w-[200px] shrink-0 overflow-hidden rounded-2xl border bg-card transition-colors',
+        isActive
+          ? 'border-primary shadow-[0_0_0_1px_var(--color-primary)]'
+          : 'border-card-hover hover:border-primary'
+      )}
+    >
       <div className="relative h-[200px] w-full overflow-hidden bg-card-hover">
         {cover ? (
           <img

@@ -22,12 +22,7 @@ interface EnhancementRowProps {
   versionLabel: (number: number) => string
 }
 
-export default function EnhancementRow({
-  item,
-  job,
-  refresh,
-  versionLabel,
-}: EnhancementRowProps) {
+export default function EnhancementRow({ item, job, refresh, versionLabel }: EnhancementRowProps) {
   const { track, isPlaying, playTrack, pause } = useGlobalAudioPlayer()
   const [choosing, setChoosing] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -75,7 +70,7 @@ export default function EnhancementRow({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl bg-card-hover p-3">
+    <li className="flex flex-col gap-3 rounded-xl border border-border-strong bg-card-hover p-3 sm:p-4">
       <div className="flex items-center gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary-soft">
           {item.cover_url ? (
@@ -85,9 +80,9 @@ export default function EnhancementRow({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-white">{item.style_label}</p>
+          <p className="truncate text-sm font-semibold text-white">{item.style_label}</p>
           <p className="truncate text-xs text-muted">
-            Desde tu versión {versionLabel(item.version_number)}
+            Basada en la versión {versionLabel(item.version_number)}
           </p>
           {busy && (
             <div className="mt-1 flex items-center gap-2">
@@ -135,15 +130,18 @@ export default function EnhancementRow({
               <div
                 key={variant.number}
                 className={cn(
-                  'flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-2.5',
-                  chosen === variant.number ? 'border-primary' : 'border-border-strong'
+                  'flex min-w-[180px] flex-1 items-center gap-2 rounded-lg border bg-card px-2 py-2',
+                  chosen === variant.number
+                    ? 'border-primary bg-primary-soft'
+                    : 'border-border-strong'
                 )}
               >
                 <button
                   type="button"
                   onClick={() => void handlePlay(variant.number)}
                   aria-label={`${playing ? 'Pausar' : 'Escuchar'} ${item.style_label} ${name}`}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-black"
+                  title={playing ? 'Pausar versión' : 'Escuchar versión'}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-black transition-colors hover:bg-primary-hover"
                 >
                   {playing ? (
                     <Pause size={14} fill="currentColor" aria-hidden="true" />
@@ -151,7 +149,7 @@ export default function EnhancementRow({
                     <Play size={14} fill="currentColor" aria-hidden="true" />
                   )}
                 </button>
-                <span className="text-xs text-white">{name}</span>
+                <span className="min-w-0 truncate text-xs font-medium text-white">{name}</span>
                 {variant.similarity && <SimilarityBadge similarity={variant.similarity} compact />}
                 {!chosen && (
                   <button
@@ -159,7 +157,7 @@ export default function EnhancementRow({
                     onClick={() => void handleChoose(variant.number)}
                     disabled={choosing !== null}
                     aria-label={`Elegir ${item.style_label} ${name}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover disabled:opacity-50"
+                    className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover disabled:opacity-50"
                   >
                     {choosing === variant.number ? (
                       <LoaderCircle size={12} className="animate-spin" aria-hidden="true" />

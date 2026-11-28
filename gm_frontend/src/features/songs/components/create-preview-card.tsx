@@ -175,7 +175,9 @@ export function CreatePreviewCard({
             />
           )}
           <div className="space-y-1">
-            <p className="text-sm font-bold text-white">{title.trim() || 'Tu canción está lista'}</p>
+            <p className="text-sm font-bold text-white">
+              {title.trim() || 'Tu canción está lista'}
+            </p>
             <p className="text-xs text-muted">
               Guardada en{' '}
               <Link to="/library" className="font-semibold text-primary hover:underline">

@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { RefreshCw, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 
 import { Badge, Button, EmptyState } from '../../../components/ui'
 import { useGlobalAudioPlayer } from '../../../components/player/use-global-audio-player'
 import { toast } from '../../../store/toast.store'
 import { getSongPlayUrl, toggleSongLike, type LibrarySong } from '../../songs/api/songs.api'
 import SongCard from '../../songs/components/song-card'
-import {
-  getForYou,
-  getSuggestedTags,
-  type SuggestedTag,
-} from '../api/recommendations.api'
+import { getForYou, getSuggestedTags, type SuggestedTag } from '../api/recommendations.api'
+import ForYouPageHeader from '../components/for-you-page-header'
 
 export default function ForYouPage() {
   const [songs, setSongs] = useState<LibrarySong[]>([])
@@ -84,10 +81,11 @@ export default function ForYouPage() {
   if (loading) {
     return (
       <div className="min-h-full px-6 pb-20 pt-7 text-white sm:px-8">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight">Para ti</h1>
-          <p className="mt-1 text-sm text-muted">Cargando recomendaciones...</p>
-        </div>
+        <ForYouPageHeader
+          refreshing={false}
+          showAction={false}
+          onRefresh={() => void fetchData(true)}
+        />
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="h-80 animate-pulse rounded-xl bg-card-hover" />
@@ -99,21 +97,7 @@ export default function ForYouPage() {
 
   return (
     <div className="min-h-full px-6 pb-20 pt-7 text-white sm:px-8">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Para ti</h1>
-          <p className="mt-1 text-sm text-muted">Descubre canciones según tus gustos.</p>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={refreshing}
-          leftIcon={<RefreshCw size={14} />}
-          onClick={() => void fetchData(true)}
-        >
-          {refreshing ? 'Actualizando...' : 'Actualizar'}
-        </Button>
-      </header>
+      <ForYouPageHeader refreshing={refreshing} onRefresh={() => void fetchData(true)} />
 
       {error && (
         <div

@@ -12,6 +12,7 @@ from apps.translations.services.translation_service import (
     InsufficientCreditsError,
     TranslationValidationError,
     get_translation_config,
+    public_translation_error,
     request_translation,
 )
 from ml.storage_client import generate_presigned_url
@@ -40,7 +41,7 @@ def serialize_job(job: TranslationJob) -> dict:
         'stage': job.stage,
         'progress_pct': job.progress_pct,
         'credits_used': job.credits_used,
-        'error_message': job.error_message,
+        'error_message': public_translation_error(job.error_message),
         'lyrics': job.lyrics,
         'details': job.details,
         'has_video': bool(job.result_video_key),

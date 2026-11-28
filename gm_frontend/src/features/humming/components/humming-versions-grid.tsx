@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Download, FileMusic } from 'lucide-react'
-
 import { useGlobalAudioPlayer } from '../../../components/player/use-global-audio-player'
 import { toast } from '../../../store/toast.store'
 import {
@@ -10,12 +8,13 @@ import {
   type HummingJob,
   type HummingVersion,
 } from '../api/humming.api'
-import { styleLabel } from '../lib/humming-constants'
+import { formatSeconds, styleLabel } from '../lib/humming-constants'
 import EnhancePanel from './enhance-panel'
 import { HummingAiProgress, HummingInitialProgress } from './humming-progress-banner'
-import { HummingVersionCard } from './humming-version-card'
+import HummingInitialVersions from './humming-initial-versions'
+import HummingResultStatus from './humming-result-status'
+import HummingResultResources from './humming-result-resources'
 import MelodyChart from './melody-chart'
-import { SIMILARITY_EXPLANATION } from './similarity-badge'
 
 interface HummingVersionsGridProps {
   job: HummingJob
@@ -41,18 +40,7 @@ export default function HummingVersionsGrid({
   }
 
   if (job.status === 'failed') {
-    return (
-      <div
-        className="flex flex-col gap-1 rounded-xl border border-error-border bg-error-soft px-4 py-4"
-        role="alert"
-      >
-        <p className="text-sm font-semibold text-white">
-          No pudimos crear canciones con este tarareo
-        </p>
-        <p className="text-sm text-white/80">{job.error_message ?? 'Intenta grabarlo de nuevo.'}</p>
-        <p className="text-xs text-muted">No se descontaron créditos.</p>
-      </div>
-    )
+    return <HummingResultStatus job={job} />
   }
 
   async function handlePlay(version: HummingVersion) {
@@ -92,52 +80,62 @@ export default function HummingVersionsGrid({
 
   return (
     <div className="flex flex-col gap-5">
+      <HummingResultStatus job={job} />
       <HummingAiProgress job={job} />
 
-      <div className="flex flex-col gap-2">
-        {meta.estiloMensaje && <p className="font-medium text-white">{meta.estiloMensaje}</p>}
-        <dl className="flex flex-wrap gap-2 text-xs">
+      {(meta.bpm !== undefined ||
+        meta.tonalidad ||
+        (meta.acordes && meta.acordes.length > 0) ||
+        meta.duracionCancionSegundos !== undefined) && (
+        <dl className="flex flex-wrap gap-2 text-xs" aria-label="Detalles de la melodía">
           {meta.bpm !== undefined && (
-            <div className="rounded-full bg-card-hover px-3 py-1">
-              <dt className="sr-only">Tempo</dt>
-              <dd className="text-white">{Math.round(meta.bpm)} BPM</dd>
+            <div className="rounded-lg border border-border-strong bg-card-hover px-3 py-2">
+              <dt className="text-muted">Tempo</dt>
+              <dd className="font-medium text-white">{Math.round(meta.bpm)} BPM</dd>
             </div>
           )}
           {meta.tonalidad && (
-            <div className="rounded-full bg-card-hover px-3 py-1">
-              <dt className="sr-only">Tonalidad</dt>
-              <dd className="text-white">{meta.tonalidad}</dd>
+            <div className="rounded-lg border border-border-strong bg-card-hover px-3 py-2">
+              <dt className="text-muted">Tonalidad</dt>
+              <dd className="font-medium text-white">{meta.tonalidad}</dd>
             </div>
           )}
           {meta.acordes && meta.acordes.length > 0 && (
-            <div className="rounded-full bg-card-hover px-3 py-1">
-              <dt className="sr-only">Acordes</dt>
-              <dd className="text-white">{meta.acordes.join(' · ')}</dd>
+            <div className="rounded-lg border border-border-strong bg-card-hover px-3 py-2">
+              <dt className="text-muted">Acordes</dt>
+              <dd className="font-medium text-white">{meta.acordes.join(' · ')}</dd>
+            </div>
+          )}
+          {meta.duracionCancionSegundos !== undefined && (
+            <div className="rounded-lg border border-border-strong bg-card-hover px-3 py-2">
+              <dt className="text-muted">Duración</dt>
+              <dd className="font-medium text-white">
+                {formatSeconds(Math.round(meta.duracionCancionSegundos))}
+              </dd>
             </div>
           )}
         </dl>
-      </div>
+      )}
 
       {meta.grafico && <MelodyChart chart={meta.grafico} />}
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
-        {job.versions.map((version) => (
-          <HummingVersionCard
-            key={version.number}
-            job={job}
-            version={version}
-            playing={track?.id === `humming:${job.id}:${version.number}` && isPlaying}
-            choosing={choosing === version.number}
-            onPlay={() => void handlePlay(version)}
-            onChoose={() => void handleChoose(version)}
-          />
-        ))}
-      </div>
-
-      {job.versions.some((v) => v.ai?.similarity) && (
-        <p className="text-xs text-muted">
-          <span className="text-white">Parecido con tu melodía:</span> {SIMILARITY_EXPLANATION}
-        </p>
+      {job.versions.length > 0 ? (
+        <HummingInitialVersions
+          job={job}
+          versions={job.versions}
+          activeTrackId={track?.id}
+          isPlaying={isPlaying}
+          choosing={choosing}
+          onPlay={(version) => void handlePlay(version)}
+          onChoose={(version) => void handleChoose(version)}
+        />
+      ) : (
+        <div className="rounded-xl border border-border bg-card-hover px-4 py-5" role="status">
+          <p className="text-sm font-medium text-white">No hay versiones disponibles todavía.</p>
+          <p className="mt-1 text-xs text-muted">
+            Vuelve a intentarlo más tarde o crea un nuevo tarareo.
+          </p>
+        </div>
       )}
 
       {chooseError && (
@@ -146,56 +144,29 @@ export default function HummingVersionsGrid({
         </p>
       )}
 
-      <p className="text-sm text-muted">
-        {job.song_id ? (
-          <>
-            Guardamos tu versión elegida.{' '}
-            <Link to="/library" className="text-primary underline hover:text-primary-hover">
-              Ver en la biblioteca
-            </Link>
-          </>
-        ) : (
-          'Escucha las versiones y elige la que más te guste para guardarla en tu biblioteca.'
-        )}
-      </p>
-
-      {(job.downloads.score_musicxml_url || job.downloads.melody_midi_url) && (
-        <div className="flex flex-wrap gap-4 text-sm">
-          {job.downloads.score_musicxml_url && (
-            <a
-              href={job.downloads.score_musicxml_url}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-muted hover:text-white"
-            >
-              <FileMusic size={16} aria-hidden="true" /> Partitura (MusicXML)
-            </a>
-          )}
-          {job.downloads.melody_midi_url && (
-            <a
-              href={job.downloads.melody_midi_url}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-muted hover:text-white"
-            >
-              <Download size={16} aria-hidden="true" /> Melodía (MIDI)
-            </a>
-          )}
-        </div>
+      {job.song_id && (
+        <p className="text-sm text-muted">
+          Guardamos tu versión elegida.{' '}
+          <Link to="/library" className="text-primary underline hover:text-primary-hover">
+            Ver en la biblioteca
+          </Link>
+        </p>
       )}
 
+      <HummingResultResources downloads={job.downloads} />
+
       {job.status === 'completed' && (
-        <EnhancePanel
-          job={job}
-          refresh={refresh}
-          onRequested={onEnhanceRequested}
-          versionLabel={(number) => {
-            const version = job.versions.find((item) => item.number === number)
-            return `${number} (${styleLabel(version?.style)})`
-          }}
-        />
+        <div className="border-t border-border-strong/60 pt-5">
+          <EnhancePanel
+            job={job}
+            refresh={refresh}
+            onRequested={onEnhanceRequested}
+            versionLabel={(number) => {
+              const version = job.versions.find((item) => item.number === number)
+              return `${number} (${styleLabel(version?.style)})`
+            }}
+          />
+        </div>
       )}
     </div>
   )

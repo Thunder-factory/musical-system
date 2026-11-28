@@ -74,7 +74,7 @@ export default function InspirationPanel({ disabled, onRecord }: InspirationPane
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 self-start text-sm text-muted transition-colors hover:text-white"
       >
-        <Lightbulb size={16} aria-hidden="true" />
+        <Lightbulb size={16} className="text-warning" aria-hidden="true" />
         ¿No sabes qué tararear? Inspírate
       </button>
     )
@@ -95,7 +95,10 @@ export default function InspirationPanel({ disabled, onRecord }: InspirationPane
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 id="inspiration-title" className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+          <h3
+            id="inspiration-title"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white"
+          >
             <Lightbulb size={16} className="text-primary" aria-hidden="true" />
             Inspírate
           </h3>
@@ -115,7 +118,11 @@ export default function InspirationPanel({ disabled, onRecord }: InspirationPane
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Estilo de la melodía de ejemplo">
+      <div
+        className="flex flex-wrap gap-1.5"
+        role="group"
+        aria-label="Estilo de la melodía de ejemplo"
+      >
         {INSPIRATION_STYLES.map((item) => (
           <button
             key={item.key}

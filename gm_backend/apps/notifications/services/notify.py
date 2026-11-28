@@ -2,7 +2,7 @@
 from django.conf import settings
 
 from apps.notifications.models import Notification
-from apps.notifications.services.defaults import _DEFAULTS
+from apps.notifications.services.defaults import _DEFAULTS, public_notification_message
 from apps.notifications.services.delivery import _deliver_notification_delivery, _ensure_deliveries
 
 
@@ -18,7 +18,7 @@ def notify_user(
     """Crea la notificación interna y envía un push resumido cuando corresponde."""
     default_title, default_msg = _DEFAULTS.get(type, ('Notificación', ''))
     notification_title = title or default_title
-    notification_message = message or default_msg
+    notification_message = public_notification_message(type, message or default_msg)
 
     resolved_event_key = event_key or (
         f'{type}:{reference_id}' if reference_id else None
@@ -42,6 +42,12 @@ def notify_user(
             **defaults,
         )
         created = True
+
+    # Corrige una notificación de traducción existente que haya guardado un
+    # detalle técnico antes de aplicar el mensaje público.
+    if not created and type == 'translation_failed' and notification.message != notification_message:
+        notification.message = notification_message
+        notification.save(update_fields=['message'])
 
     # Un mismo evento no crea otra fila. Si el primer push falló, se permite
     # reintentarlo, pero con un lease para no duplicarlo concurrentemente.

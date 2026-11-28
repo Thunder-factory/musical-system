@@ -33,6 +33,7 @@ __all__ = [
     'SUPPORTED_LANGUAGES',
     'TranslationValidationError',
     'get_translation_config',
+    'public_translation_error',
     'request_translation',
     'validate_video_file',
 ]
@@ -45,6 +46,23 @@ MAX_TEXT_FIELD_LENGTH = 200
 
 class TranslationValidationError(Exception):
     """Los datos enviados (video, idioma o metadatos) no son válidos."""
+
+
+def public_translation_error(message: str | None) -> str:
+    """Convierte errores técnicos de procesamiento en mensajes para el usuario."""
+    text = (message or '').strip()
+    normalized = text.lower()
+
+    if any(marker in normalized for marker in ('seed-vc', 'seedvc', 'checkpoints')):
+        return (
+            'No se pudo preparar la voz del cantante. '
+            'El servicio de voz no está disponible en este momento. Intenta de nuevo más tarde.'
+        )
+
+    if any(marker in normalized for marker in ('traceback', 'file "', '/opt/', 'modal ')):
+        return 'No se pudo completar la traducción. Intenta de nuevo más tarde.'
+
+    return text[:1000] or 'No se pudo completar la traducción. Intenta de nuevo más tarde.'
 
 
 def get_translation_config() -> dict:

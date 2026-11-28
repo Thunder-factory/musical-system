@@ -63,7 +63,7 @@ def send_push(
         android=messaging.AndroidConfig(
             priority='high',
             notification=messaging.AndroidNotification(
-                channel_id='musicai_default',
+                channel_id='musicai_default_v2',
                 sound='default',
             ),
         ),

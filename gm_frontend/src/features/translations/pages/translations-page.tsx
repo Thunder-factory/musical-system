@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { FileVideo, LoaderCircle } from 'lucide-react'
 
-import { EmptyState } from '../../../components/ui'
+import { Badge, EmptyState, type BadgeVariant } from '../../../components/ui'
 import { refreshAuthBalance, useActiveJobsStore } from '../../../store/active-jobs.store'
 import { useAuthStore } from '../../../store/auth.store'
 import { toast } from '../../../store/toast.store'
@@ -15,6 +15,7 @@ import {
 } from '../api/translations.api'
 import TranslationForm from '../components/translation-form'
 import TranslationHistory from '../components/translation-history'
+import TranslationPageHeader from '../components/translation-page-header'
 import TranslationProgress from '../components/translation-progress'
 import TranslationResult from '../components/translation-result'
 import { useTranslationJob } from '../hooks/useTranslationJob'
@@ -87,6 +88,22 @@ export default function TranslationsPage() {
   const busy =
     uploadPercent !== null || Boolean(job && ['queued', 'processing'].includes(job.status))
   const insufficientCredits = balance < config.credit_cost
+  const resultStatus = job
+    ? {
+        label: {
+          queued: 'En cola',
+          processing: 'Procesando',
+          completed: 'Completado',
+          failed: 'Error',
+        }[job.status],
+        variant: {
+          queued: 'warning',
+          processing: 'warning',
+          completed: 'success',
+          failed: 'error',
+        }[job.status] as BadgeVariant,
+      }
+    : null
 
   async function handleSubmit() {
     if (!file || busy) {
@@ -127,47 +144,49 @@ export default function TranslationsPage() {
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-20 pt-6 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Traducciones</h1>
-        <p className="mt-1 text-sm text-muted">
-          Dobla un video musical a otro idioma conservando la voz y el tono del cantante.
-        </p>
-      </header>
+      <TranslationPageHeader balance={balance} cost={config.credit_cost} />
 
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-4" aria-label="Nueva traducción">
-        <TranslationForm
-          config={config}
-          file={file}
-          fileError={fileError}
-          language={language}
-          title={title}
-          artist={artist}
-          busy={busy}
-          uploading={uploadPercent !== null}
-          insufficientCredits={insufficientCredits}
-          noCreditsError={noCreditsError}
-          balance={balance}
-          submitError={submitError}
-          onFileChange={(selected, err) => {
-            setFile(selected)
-            setFileError(err)
-            setSubmitError(null)
-            setNoCreditsError(false)
-          }}
-          onLanguageChange={setLanguage}
-          onTitleChange={setTitle}
-          onArtistChange={setArtist}
-          onSubmit={() => void handleSubmit()}
-        />
-
-        <TranslationProgress job={job} uploadPercent={uploadPercent} />
-      </section>
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)]">
-        <TranslationHistory history={history} activeJobId={activeJobId} onSelect={setActiveJobId} />
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)]">
+        <section className="flex min-w-0 flex-col gap-3" aria-label="Nueva traducción">
+          <h2 className="text-sm font-semibold text-white">Nueva traducción</h2>
+          <TranslationForm
+            config={config}
+            file={file}
+            fileError={fileError}
+            language={language}
+            title={title}
+            artist={artist}
+            busy={busy}
+            uploading={uploadPercent !== null}
+            insufficientCredits={insufficientCredits}
+            noCreditsError={noCreditsError}
+            balance={balance}
+            submitError={submitError}
+            onFileChange={(selected, err) => {
+              setFile(selected)
+              setFileError(err)
+              setSubmitError(null)
+              setNoCreditsError(false)
+            }}
+            onLanguageChange={setLanguage}
+            onTitleChange={setTitle}
+            onArtistChange={setArtist}
+            onSubmit={() => void handleSubmit()}
+          />
+          <TranslationProgress job={job} uploadPercent={uploadPercent} />
+        </section>
 
         <section className="flex min-w-0 flex-col gap-3" aria-label="Resultado">
-          <h2 className="text-sm font-semibold text-white">Resultado</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-white">Resultado</h2>
+            {resultStatus && (
+              <Badge variant={resultStatus.variant}>
+                {resultStatus.label}
+                {['queued', 'processing'].includes(job?.status ?? '') &&
+                  ` · ${Math.max(0, Math.min(100, Number(job?.progress_pct) || 0))}%`}
+              </Badge>
+            )}
+          </div>
           {job?.status === 'completed' ? (
             <TranslationResult job={job} />
           ) : loading ? (
@@ -194,6 +213,8 @@ export default function TranslationsPage() {
           )}
         </section>
       </div>
+
+      <TranslationHistory history={history} activeJobId={activeJobId} onSelect={setActiveJobId} />
     </div>
   )
 }

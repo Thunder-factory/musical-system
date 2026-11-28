@@ -90,7 +90,7 @@ export default function FaceTargetPicker({ src, value, onChange, disabled = fals
             className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary"
           >
             <Crosshair size={15} className="text-primary" aria-hidden="true" />
-            Personaje elegido en {formatClipDuration(value.ref_time_s)}
+            Cara seleccionada · {formatClipDuration(value.ref_time_s)}
           </button>
           <Button
             variant="ghost"
@@ -107,8 +107,7 @@ export default function FaceTargetPicker({ src, value, onChange, disabled = fals
 
       <p id={helpId} className="flex items-start gap-1.5 text-xs text-muted">
         <Info size={13} className="mt-px shrink-0" aria-hidden="true" />
-        Pausa donde se vea bien la cara y haz clic sobre ella. Si no eliges, se cambiará la cara
-        principal.
+        Pausa el video y haz clic sobre la cara. Si no eliges, se cambiará la cara principal.
       </p>
     </div>
   )

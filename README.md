@@ -165,6 +165,42 @@ cp .env.example .env
 
 Docker Compose distribuye las variables globales entre Django, Celery y React.
 
+## 6.1 Modelos de traducción en Modal
+
+El servidor de traducciones utiliza el volumen persistente de Modal:
+
+```text
+gm-translation-models
+```
+
+Dentro del contenedor, los checkpoints de Seed-VC se encuentran en:
+
+```text
+/models/seedvc/checkpoints
+```
+
+La aplicación utiliza esta ruta mediante el enlace:
+
+```text
+/opt/seed-vc/checkpoints -> /models/seedvc/checkpoints
+```
+
+Después de desplegar el servidor de traducciones, preparar los modelos con:
+
+```bash
+cd gm_backend
+modal deploy ml/modal_translation_server.py
+modal run ml/modal_translation_server.py::prepare_translation_models
+```
+
+La preparación descarga Demucs, Whisper, XTTS-v2, RMVPE, Seed-VC, RoFormer y de-reverb en el volumen persistente. El proceso termina correctamente cuando muestra:
+
+```text
+Seed-VC (canto 44 kHz): modelos listos
+```
+
+El comando debe ejecutarse en el mismo workspace de Modal utilizado por las funciones de traducción.
+
 ---
 
 # 7. Instalación y ejecución

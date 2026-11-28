@@ -4,17 +4,22 @@ from unittest.mock import MagicMock, patch
 
 import anthropic
 import httpx
+from django.db import connection
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import CaptureQueriesContext, TestCase, override_settings
 from rest_framework.test import APIClient
 
 from apps.assistant.services.context import build_user_context
 from apps.assistant.services.knowledge import GUIDE
+from apps.assistant.services.transcription import transcribe_audio
 from apps.credits.models import CreditPlan, UserSubscription
 from apps.users.models import User
 
 URL = '/api/assistant/chat/'
+TRANSCRIBE_URL = '/api/assistant/transcribe/'
 CLIENT_PATH = 'apps.assistant.services.llm_client.anthropic.Anthropic'
+TRANSCRIPTION_CLIENT_PATH = 'apps.assistant.services.transcription.httpx.post'
 
 
 def fake_response(payload=None, stop_reason='end_turn', text=None):
@@ -36,7 +41,16 @@ def mock_client(mock_cls, response=None, side_effect=None):
     return instance.messages.create
 
 
-@override_settings(ANTHROPIC_API_KEY='test-key', ASSISTANT_MODEL='test-model')
+@override_settings(
+    ANTHROPIC_API_KEY='test-key',
+    ASSISTANT_MODEL='test-model',
+    GROQ_API_KEY='test-groq-key',
+    GROQ_BASE_URL='https://api.groq.test/openai/v1',
+    GROQ_MODEL='whisper-large-v3',
+    GROQ_LANGUAGE='auto',
+    AI_AUDIO_MAX_MB=20,
+    AI_TRANSCRIPTION_TIMEOUT_SECONDS=60,
+)
 class AssistantChatTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -53,6 +67,157 @@ class AssistantChatTests(TestCase):
     def post(self, messages=None, page='/inicio'):
         messages = messages or [{'role': 'user', 'content': '¿Cómo creo una canción?'}]
         return self.api.post(URL, {'messages': messages, 'page': page}, format='json')
+
+    def post_transcription(self, content=b'audio', name='voice.webm', content_type='audio/webm'):
+        audio = SimpleUploadedFile(name, content, content_type=content_type)
+        return self.api.post(TRANSCRIBE_URL, {'audio': audio}, format='multipart')
+
+    @staticmethod
+    def groq_response(text='texto transcrito', status_code=200):
+        return httpx.Response(
+            status_code,
+            text=text,
+            request=httpx.Request('POST', 'https://api.groq.test/openai/v1/audio/transcriptions'),
+        )
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_returns_text(self, mock_post):
+        mock_post.return_value = self.groq_response()
+
+        response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'text': 'texto transcrito'})
+        kwargs = mock_post.call_args.kwargs
+        self.assertEqual(mock_post.call_args.args[0],
+                         'https://api.groq.test/openai/v1/audio/transcriptions')
+        self.assertEqual(kwargs['data'], {'model': 'whisper-large-v3', 'response_format': 'text'})
+        self.assertEqual(kwargs['timeout'], 60)
+        self.assertEqual(kwargs['headers'], {'Authorization': 'Bearer test-groq-key'})
+
+    def test_transcription_requires_authentication(self):
+        response = APIClient().post(
+            TRANSCRIBE_URL,
+            {'audio': SimpleUploadedFile('voice.webm', b'audio', content_type='audio/webm')},
+            format='multipart',
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_transcription_requires_audio(self):
+        response = self.api.post(TRANSCRIBE_URL, {}, format='multipart')
+        self.assertEqual(response.status_code, 400)
+
+    def test_transcription_rejects_empty_audio(self):
+        response = self.post_transcription(content=b'')
+        self.assertEqual(response.status_code, 400)
+
+    def test_transcription_rejects_invalid_format(self):
+        response = self.post_transcription(
+            name='voice.txt',
+            content_type='text/plain',
+        )
+        self.assertEqual(response.status_code, 400)
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_accepts_mime_parameters(self, mock_post):
+        mock_post.return_value = self.groq_response()
+
+        response = self.post_transcription(content_type='audio/webm;codecs=opus')
+
+        self.assertEqual(response.status_code, 200)
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_streams_uploaded_file_to_groq(self, mock_post):
+        mock_post.return_value = self.groq_response()
+        audio = SimpleUploadedFile('voice.webm', b'audio', content_type='audio/webm')
+
+        self.assertEqual(transcribe_audio(audio), 'texto transcrito')
+
+        sent_file = mock_post.call_args.kwargs['files']['file'][1]
+        self.assertIs(sent_file, audio)
+
+    def test_transcription_rejects_audio_over_20_mb(self):
+        response = self.post_transcription(content=b'x' * (20 * 1024 * 1024 + 1))
+        self.assertEqual(response.status_code, 413)
+
+    @override_settings(GROQ_API_KEY='')
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_without_groq_key_returns_503(self, mock_post):
+        response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()['detail'], 'La transcripción no está disponible.')
+        mock_post.assert_not_called()
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_timeout_returns_504(self, mock_post):
+        mock_post.side_effect = httpx.ReadTimeout('timeout')
+
+        response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 504)
+        self.assertEqual(
+            response.json()['detail'],
+            'La transcripción tardó demasiado. Intenta de nuevo.',
+        )
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_http_error_returns_502(self, mock_post):
+        mock_post.return_value = self.groq_response(text='upstream error', status_code=500)
+
+        response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json()['detail'],
+            'No se pudo transcribir el audio. Intenta de nuevo.',
+        )
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_groq_rate_limit_returns_429(self, mock_post):
+        mock_post.return_value = self.groq_response(status_code=429)
+
+        response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(
+            response.json()['detail'],
+            'El servicio de transcripción está temporalmente limitado.',
+        )
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_empty_transcription_returns_502(self, mock_post):
+        mock_post.return_value = self.groq_response(text='   ')
+
+        response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 502)
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_is_throttled(self, mock_post):
+        mock_post.return_value = self.groq_response()
+
+        responses = [self.post_transcription() for _ in range(11)]
+
+        self.assertTrue(all(response.status_code == 200 for response in responses[:10]))
+        self.assertEqual(responses[-1].status_code, 429)
+        self.assertEqual(mock_post.call_count, 10)
+
+    @patch(TRANSCRIPTION_CLIENT_PATH)
+    def test_transcription_does_not_write_database_records(self, mock_post):
+        mock_post.return_value = self.groq_response()
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.post_transcription()
+
+        self.assertEqual(response.status_code, 200)
+        writes = [
+            query['sql'].upper()
+            for query in queries
+            if any(operation in query['sql'].upper()
+                   for operation in ('INSERT ', 'UPDATE ', 'DELETE '))
+        ]
+        self.assertEqual(writes, [])
 
     @patch(CLIENT_PATH)
     def test_ok_returns_reply_and_actions(self, mock_cls):

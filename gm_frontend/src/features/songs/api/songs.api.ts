@@ -65,6 +65,7 @@ export interface LibrarySong {
   created_at: string
   thumbnail_url?: string
   thumbnail_s3_key?: string
+  audio_s3_key?: string
   play_url?: string
   tags?: SongTag[]
   is_public?: boolean

@@ -85,13 +85,11 @@ export default function TranslationVideoPicker({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          'flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-          dragging
-            ? 'border-primary bg-primary-soft'
-            : 'border-border-strong hover:border-primary'
+          'flex w-full flex-col items-center gap-1.5 rounded-xl border-2 border-dashed p-4 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+          dragging ? 'border-primary bg-primary-soft' : 'border-border-strong hover:border-primary'
         )}
       >
-        <FileVideo size={32} className="text-primary" aria-hidden="true" />
+        <FileVideo size={26} className="text-primary" aria-hidden="true" />
         {file ? (
           <>
             <span className="break-all text-sm font-semibold text-white">{file.name}</span>

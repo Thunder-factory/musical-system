@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ListMusic, Plus, RefreshCw } from 'lucide-react'
+import { ListMusic, RefreshCw } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import { Button, EmptyState } from '../../../components/ui'
@@ -12,6 +12,7 @@ import {
 } from '../api/playlists.api'
 import CreatePlaylistModal from '../components/create-playlist-modal'
 import PlaylistCard from '../components/playlist-card'
+import PlaylistsPageHeader from '../components/playlists-page-header'
 
 type Tab = 'manual' | 'auto'
 
@@ -60,25 +61,15 @@ export default function PlaylistsPage() {
 
   return (
     <div className="min-h-full px-6 pb-20 pt-7 text-white sm:px-8">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Playlists</h1>
-          <p className="mt-1 text-sm text-muted">
-            {tab === 'manual'
-              ? 'Organiza tus canciones en playlists.'
-              : 'Playlists creadas según tus gustos.'}
-          </p>
-        </div>
-        {tab === 'manual' && (
-          <Button
-            variant="primary"
-            leftIcon={<Plus size={15} />}
-            onClick={() => setShowCreate(true)}
-          >
-            Nueva playlist
-          </Button>
-        )}
-      </header>
+      <PlaylistsPageHeader
+        subtitle={
+          tab === 'manual'
+            ? 'Organiza tus canciones en playlists.'
+            : 'Playlists creadas según tus gustos.'
+        }
+        showCreate={tab === 'manual'}
+        onCreate={() => setShowCreate(true)}
+      />
 
       {error && (
         <div

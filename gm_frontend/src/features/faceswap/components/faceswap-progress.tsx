@@ -48,13 +48,17 @@ export default function FaceSwapProgress({ status, progress, error, loadingStatu
   }
 
   const safe = Math.max(0, Math.min(100, progress))
+  const statusLabel = status === 'queued' ? 'En cola' : status ? 'Procesando' : 'Consultando estado'
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-card-hover px-4 py-5" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 text-sm font-semibold text-white">
-          <LoaderCircle size={16} className="animate-spin text-primary" aria-hidden="true" />
-          {stageLabel(status, safe)}
-        </span>
+        <div className="min-w-0">
+          <span className="flex items-center gap-2 text-sm font-semibold text-white">
+            <LoaderCircle size={16} className="animate-spin text-primary" aria-hidden="true" />
+            {statusLabel}
+          </span>
+          <p className="mt-1 truncate text-xs text-muted">{stageLabel(status, safe)}</p>
+        </div>
         <span className="text-sm font-bold tabular-nums text-white">{safe}%</span>
       </div>
       <div
@@ -69,9 +73,7 @@ export default function FaceSwapProgress({ status, progress, error, loadingStatu
           style={{ width: `${safe}%` }}
         />
       </div>
-      <p className="text-xs text-muted">
-        Suele tardar entre 2 y 6 minutos. Puedes salir de la página, te avisaremos.
-      </p>
+      <p className="text-xs text-muted">El procesamiento puede tardar entre 2 y 6 minutos.</p>
     </div>
   )
 }

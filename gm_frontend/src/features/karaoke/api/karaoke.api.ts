@@ -2,6 +2,7 @@ import client from '../../../lib/api-client'
 import { ENDPOINTS } from '../../../lib/endpoints'
 import { getCommunityFeed } from '../../community/api/community.api'
 import { getLibrary } from '../../songs/api/songs.api'
+import { DEFAULT_AUDIO_COVER, isMixExportAudio } from '../../../lib/media-assets'
 import type {
   KaraokeCatalogSong,
   KaraokeGenerateResult,
@@ -18,7 +19,11 @@ export async function getKaraokeCatalog(
     return songs.map((s) => ({
       id: s.id,
       title: s.title,
-      thumbnail_url: s.thumbnail_url,
+      thumbnail_url:
+        isMixExportAudio(s.audio_s3_key) || s.source_type === 'uploaded'
+          ? DEFAULT_AUDIO_COVER
+          : s.thumbnail_url,
+      source_type: s.source_type,
       source: 'library' as const,
       tags: s.tags?.map((t) => t.name) ?? [],
     }))
@@ -28,7 +33,9 @@ export async function getKaraokeCatalog(
   return results.map((s) => ({
     id: s.id,
     title: s.title,
-    thumbnail_url: undefined,
+    thumbnail_url: isMixExportAudio(s.audio_s3_key)
+      ? DEFAULT_AUDIO_COVER
+      : s.thumbnail_url || DEFAULT_AUDIO_COVER,
     source: 'community' as const,
     user_name: s.user_name,
     tags: s.tags?.map((t) => t.name) ?? [],
@@ -42,7 +49,9 @@ export async function generateKaraoke(songId: string): Promise<KaraokeGenerateRe
 
 export async function pollKaraokeStatus(
   karaokeId: string
-): Promise<Pick<KaraokeGenerateResult, 'status' | 'processing_stage'> & { error_message?: string }> {
+): Promise<
+  Pick<KaraokeGenerateResult, 'status' | 'processing_stage'> & { error_message?: string }
+> {
   const { data } = await client.get<{
     status: KaraokeGenerateResult['status']
     processing_stage: KaraokeGenerateResult['processing_stage']

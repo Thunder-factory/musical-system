@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Music2, Plus, Search } from 'lucide-react'
+import { Music2, Search } from 'lucide-react'
 
-import { Button, EmptyState, Input } from '../../../components/ui'
+import { EmptyState, Input } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
 import type { LibrarySong } from '../api/songs.api'
 import AddToPlaylistModal from '../components/add-to-playlist-modal'
+import LibraryPageHeader from '../components/library-page-header'
 import LyricsView from '../components/lyrics-view'
 import SongCard from '../components/song-card'
 import { useLibrarySongs } from '../hooks/useLibrarySongs'
@@ -62,15 +63,7 @@ export default function LibraryPage() {
 
   return (
     <div className="min-h-full px-4 pb-20 pt-6 sm:px-8">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Tu biblioteca</h1>
-          <p className="mt-1 text-sm text-muted">Tus canciones generadas, listas para escuchar.</p>
-        </div>
-        <Button leftIcon={<Plus size={16} aria-hidden="true" />} onClick={() => navigate('/create')}>
-          Crear canción
-        </Button>
-      </header>
+      <LibraryPageHeader onCreate={() => navigate('/create')} />
 
       {error && (
         <div

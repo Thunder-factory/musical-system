@@ -1,4 +1,4 @@
-import { AlertCircle, RotateCcw } from 'lucide-react'
+import { AlertCircle, Mic2, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 
 import { Button } from '../../../components/ui'
@@ -19,6 +19,7 @@ export default function AssistantMessageBubble({ message }: AssistantMessageBubb
   const typing = useAssistantStore((s) => s.typing)
   const isUser = message.role === 'user'
   const isError = message.kind === 'error'
+  const isVoiceMessage = isUser && message.source === 'voice'
 
   return (
     <li className={cn('flex', isUser ? 'justify-end' : 'justify-start')}>
@@ -32,7 +33,15 @@ export default function AssistantMessageBubble({ message }: AssistantMessageBubb
       >
         <span className="sr-only">{isUser ? 'Tú: ' : 'Asistente: '}</span>
         {isUser ? (
-          <p className="whitespace-pre-wrap break-words">{message.content}</p>
+          <>
+            {isVoiceMessage && (
+              <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-black/70">
+                <Mic2 size={12} aria-hidden="true" />
+                Mensaje por voz
+              </span>
+            )}
+            <p className="whitespace-pre-wrap break-words">{message.content}</p>
+          </>
         ) : (
           <div className="flex gap-2">
             {isError && <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />}

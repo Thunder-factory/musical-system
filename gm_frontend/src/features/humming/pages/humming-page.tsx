@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { LoaderCircle } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import { refreshAuthBalance, useActiveJobsStore } from '../../../store/active-jobs.store'
 import { toast } from '../../../store/toast.store'
@@ -12,11 +12,13 @@ import {
   uploadHumming,
 } from '../api/humming.api'
 import HummingHistory from '../components/humming-history'
+import HummingPageHeader from '../components/humming-page-header'
 import HummingRecorderCard from '../components/humming-recorder-card'
-import HummingVersionsGrid from '../components/humming-versions-grid'
+import HummingStepGuide from '../components/humming-step-guide'
 import { useHummingJob } from '../hooks/useHummingJob'
 
 export default function HummingPage() {
+  const navigate = useNavigate()
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [noCredits, setNoCredits] = useState(false)
@@ -26,7 +28,7 @@ export default function HummingPage() {
   const upsertJob = useActiveJobsStore((s) => s.upsertJob)
   const removeJob = useActiveJobsStore((s) => s.removeJob)
 
-  const { job, loading, refresh, resume } = useHummingJob(activeJobId)
+  const { job } = useHummingJob(activeJobId)
   const { data: history = [], refetch } = useQuery({
     queryKey: ['humming-jobs'],
     queryFn: getHummingJobs,
@@ -67,15 +69,6 @@ export default function HummingPage() {
     }
   }, [job, removeJob, upsertJob])
 
-  const finishedEnhancements = job?.enhancements.filter(
-    (item) => item.status === 'completed'
-  ).length
-  useEffect(() => {
-    if (finishedEnhancements) {
-      void refreshAuthBalance()
-    }
-  }, [finishedEnhancements])
-
   const busy = Boolean(job && ['queued', 'processing'].includes(job.status))
 
   async function handleSubmit(file: File, title: string): Promise<boolean> {
@@ -109,52 +102,28 @@ export default function HummingPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 px-4 pb-20 pt-6 sm:px-8">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Tararear</h1>
-        <p className="mt-1 text-sm text-muted">
-          Tararea una melodía y conviértela en canciones instrumentales en distintos estilos.
-        </p>
-      </header>
+    <div className="flex flex-col gap-4 px-4 pb-20 pt-6 sm:gap-6 sm:px-8">
+      <HummingPageHeader />
 
-      <div className="w-full max-w-2xl">
-        <HummingRecorderCard
-          busy={busy}
-          onSubmit={handleSubmit}
-          submitError={submitError}
-          noCredits={noCredits}
-        />
-      </div>
+      <HummingStepGuide />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)]">
-        <HummingHistory jobs={history} activeJobId={activeJobId} onSelect={setActiveJobId} />
+      <div className="flex flex-col gap-4 sm:gap-6 xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(20rem,1.4fr)] xl:items-start">
+        <div className="min-w-0 xl:max-w-3xl">
+          <HummingRecorderCard
+            busy={busy}
+            onSubmit={handleSubmit}
+            submitError={submitError}
+            noCredits={noCredits}
+          />
+        </div>
 
-        <section className="flex min-w-0 flex-col gap-3" aria-labelledby="humming-result-title">
-          <h2 id="humming-result-title" className="text-sm font-semibold text-white">
-            Tus canciones
-          </h2>
-          <div className="rounded-2xl border border-border bg-card p-5">
-            {job ? (
-              <HummingVersionsGrid
-                job={job}
-                refresh={refresh}
-                onChosen={() => void refetch()}
-                onEnhanceRequested={() => {
-                  resume()
-                  void refreshAuthBalance()
-                }}
-              />
-            ) : loading ? (
-              <p className="inline-flex items-center gap-2 text-sm text-muted">
-                <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> Cargando…
-              </p>
-            ) : (
-              <p className="text-sm text-muted">
-                Graba tu primer tarareo para ver aquí las canciones.
-              </p>
-            )}
-          </div>
-        </section>
+        <div className="min-w-0">
+          <HummingHistory
+            jobs={history}
+            activeJobId={activeJobId}
+            onSelect={(id) => navigate(`/humming/${id}`)}
+          />
+        </div>
       </div>
     </div>
   )

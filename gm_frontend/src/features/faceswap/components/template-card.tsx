@@ -42,8 +42,10 @@ export default function TemplateCard({ template, selected, onSelect, disabled = 
       aria-pressed={selected}
       aria-label={`${template.title}, ${formatClipDuration(template.duration_seconds)}`}
       className={cn(
-        'group flex min-w-0 flex-col gap-2 rounded-xl border-2 bg-card-hover p-1.5 text-left transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',
-        selected ? 'border-primary' : 'border-transparent'
+        'group flex min-w-0 flex-col gap-2 rounded-xl border-2 bg-card-hover p-1.5 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',
+        selected
+          ? 'border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]'
+          : 'border-transparent hover:border-border-strong'
       )}
     >
       <div className="relative aspect-[9/16] w-full overflow-hidden rounded-md bg-surface">
@@ -81,7 +83,7 @@ export default function TemplateCard({ template, selected, onSelect, disabled = 
         </span>
         {selected && (
           <span
-            className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-black"
+            className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-black shadow-[0_0_0_2px_var(--overlay)]"
             aria-hidden="true"
           >
             <Check size={14} strokeWidth={3} />

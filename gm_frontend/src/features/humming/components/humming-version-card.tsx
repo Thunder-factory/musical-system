@@ -1,4 +1,4 @@
-import { Check, Download, LoaderCircle, Pause, Play } from 'lucide-react'
+import { Check, Download, LoaderCircle, Music2, Pause, Play } from 'lucide-react'
 
 import { Badge, Button } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
@@ -32,30 +32,39 @@ export function HummingVersionCard({
   return (
     <article
       className={cn(
-        'flex flex-col gap-3 rounded-xl border bg-card-hover p-4',
-        chosen ? 'border-primary' : 'border-transparent'
+        'flex min-h-[172px] flex-col gap-3 rounded-xl border bg-card-hover p-3 shadow-sm transition-colors sm:p-4',
+        chosen
+          ? 'border-primary bg-primary-soft shadow-[0_0_0_1px_var(--color-primary)]'
+          : 'border-transparent hover:border-border-strong'
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {ai?.cover_url && (
-            <img src={ai.cover_url} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
-          )}
-          <div className="min-w-0">
-            <h3 className="font-semibold text-white">{styleLabel(version.style)}</h3>
-            <p className="text-xs text-muted">
-              Versión {version.number}
-              {ai?.status === 'completed' && ' · producida con IA'}
-            </p>
-            {ai?.status === 'completed' && ai.similarity && (
-              <SimilarityBadge similarity={ai.similarity} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary-soft text-primary">
+            {ai?.cover_url ? (
+              <img src={ai.cover_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <Music2 size={18} aria-hidden="true" />
             )}
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Versión {version.number}
+            </p>
+            <h3 className="truncate font-semibold text-white">{styleLabel(version.style)}</h3>
+            <p className="text-xs text-muted">
+              {ai?.status === 'completed' ? 'Producida con IA' : 'Melodía generada'}
+            </p>
           </div>
         </div>
         {version.number === 1 && <Badge variant="primary">Principal</Badge>}
       </div>
 
-      <div className="flex items-center gap-2">
+      {ai?.status === 'completed' && ai.similarity && (
+        <SimilarityBadge similarity={ai.similarity} />
+      )}
+
+      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border-strong/60 pt-3">
         <button
           type="button"
           onClick={onPlay}
@@ -65,7 +74,8 @@ export function HummingVersionCard({
               ? `Pausar ${styleLabel(version.style)}`
               : `Escuchar ${styleLabel(version.style)}`
           }
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-black transition-transform hover:scale-105 disabled:cursor-wait disabled:opacity-60"
+          title={playing ? 'Pausar versión' : 'Escuchar versión'}
+          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-black transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60 sm:flex-none"
         >
           {aiPending ? (
             <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
@@ -74,13 +84,14 @@ export function HummingVersionCard({
           ) : (
             <Play size={18} fill="currentColor" aria-hidden="true" />
           )}
+          <span className="text-xs font-semibold">{playing ? 'Pausar' : 'Escuchar'}</span>
         </button>
 
         {aiPending ? (
           <span className="text-xs text-muted">Mejorando con IA…</span>
         ) : chosen ? (
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
-            <Check size={16} aria-hidden="true" /> En tu biblioteca
+            <Check size={16} aria-hidden="true" /> Elegida · En tu biblioteca
           </span>
         ) : (
           <Button
@@ -106,7 +117,7 @@ export function HummingVersionCard({
             download
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center gap-1 text-xs text-muted hover:text-white"
+            className="ml-auto inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-white"
             title="Descargar MIDI"
           >
             <Download size={14} aria-hidden="true" /> MIDI
